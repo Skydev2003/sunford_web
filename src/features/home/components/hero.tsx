@@ -26,7 +26,12 @@ export function Hero({
   return (
     <>
       {showAnnouncement && <HeroAnnouncement settings={settings} />}
-      <HeroScene description={description} showAnnouncement={showAnnouncement} />
+      <HeroScene
+        description={description}
+        showAnnouncement={showAnnouncement}
+        secondaryHref={settings.secondaryHref}
+        secondaryLabel={settings.secondaryLabel}
+      />
     </>
   );
 }

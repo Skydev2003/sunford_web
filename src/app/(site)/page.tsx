@@ -16,6 +16,7 @@ import { defaultHero, catalogDefaults } from "@/features/site/data/settings";
 import { heroSlideData } from "@/features/home/data/hero-slides";
 import { companyIntro } from "@/features/home/data/brand";
 import { getClientProducts } from "@/features/catalog/server/client-products";
+import { getSiteUrl } from "@/lib/site-url";
 import styles from "@/features/home/components/home-page.module.css";
 
 // Temporarily hide the homepage catalogue while keeping /products available.
@@ -24,7 +25,9 @@ const showHomepageCatalog = false;
 const homeTitle = "SUNFORD เครื่องชั่งดิจิทัลและโซลูชันการชั่ง";
 const homeDescription =
   "เลือกเครื่องชั่งดิจิทัล เครื่องชั่งอุตสาหกรรม อินดิเคเตอร์และแท่นชั่ง พร้อมโซลูชันเชื่อมต่อข้อมูล ระบบ POS และบริการหลังการขายจาก SUNFORD";
-const homeUrl = "https://sunford-web.vercel.app/";
+const homeUrl = getSiteUrl("/");
+const homePosterUrl = getSiteUrl("/videos/sunford-poster-1920.webp");
+const homePosterAlt = "เครื่องชั่งดิจิทัล SUNFORD บนรถขายผักสด";
 
 export const metadata: Metadata = {
   title: { absolute: homeTitle },
@@ -32,13 +35,28 @@ export const metadata: Metadata = {
   alternates: { canonical: homeUrl },
   openGraph: {
     type: "website",
+    siteName: "SUNFORD",
+    locale: "th_TH",
     title: homeTitle,
     description: homeDescription,
     url: homeUrl,
     images: [
       {
-        url: `${homeUrl}videos/sunford-poster-1920.webp`,
-        alt: "SUNFORD เครื่องชั่งสำหรับธุรกิจของคุณ",
+        url: homePosterUrl,
+        width: 1920,
+        height: 856,
+        alt: homePosterAlt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: homeTitle,
+    description: homeDescription,
+    images: [
+      {
+        url: homePosterUrl,
+        alt: homePosterAlt,
       },
     ],
   },

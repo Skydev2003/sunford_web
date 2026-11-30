@@ -1,5 +1,8 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+
 const isCI = Boolean(process.env.CI);
+loadEnvConfig(process.cwd(), !isCI);
 const ciPort = Number(process.env.PLAYWRIGHT_PORT ?? 3000);
 if (!Number.isInteger(ciPort) || ciPort < 1 || ciPort > 65535) {
   throw new Error("PLAYWRIGHT_PORT must be a valid TCP port.");

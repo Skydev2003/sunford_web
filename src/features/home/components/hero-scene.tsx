@@ -9,9 +9,13 @@ import styles from "./hero-scene.module.css";
 export function HeroScene({
   description,
   showAnnouncement = false,
+  secondaryHref,
+  secondaryLabel,
 }: {
   description?: ReactNode;
   showAnnouncement?: boolean;
+  secondaryHref?: string;
+  secondaryLabel?: string;
 }) {
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -105,7 +109,7 @@ export function HeroScene({
         <img
           className={styles.poster}
           src="/videos/sunford-poster.jpg"
-          alt=""
+          alt="เครื่องชั่งดิจิทัล SUNFORD บนรถขายผักสด"
           width={1920}
           height={856}
           fetchPriority="high"
@@ -133,9 +137,16 @@ export function HeroScene({
           <span>เครื่องชั่ง</span> <span>สำหรับธุรกิจของคุณ</span>
         </h1>
         <div className={styles.actions}>
-          <Link className={styles.cta} href={contactPath} prefetch={false}>
-            ปรึกษาผู้เชี่ยวชาญ
-          </Link>
+          <div className={styles.ctaGroup}>
+            <Link className={styles.cta} href={contactPath} prefetch={false}>
+              ปรึกษาผู้เชี่ยวชาญ
+            </Link>
+            {secondaryHref && secondaryLabel ? (
+              <Link className={styles.secondaryCta} href={secondaryHref}>
+                {secondaryLabel}
+              </Link>
+            ) : null}
+          </div>
           <p className={styles.description}>{description || companyIntro.description}</p>
         </div>
       </div>

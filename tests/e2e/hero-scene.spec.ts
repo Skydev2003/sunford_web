@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { load } from "cheerio";
 import { contactLocations } from "../../src/features/content/data/contact-locations";
+import { getSiteOrigin, getSiteUrl } from "../../src/lib/site-url";
 
 const title = "เครื่องชั่ง สำหรับธุรกิจของคุณ";
 const scene = (page: Page) => page.locator("[data-hero-scene]");
@@ -17,12 +18,31 @@ test("home response contains Hero markup and page-specific search metadata", asy
   const hero = $("[data-hero-scene]");
   expect(hero.find("h1").text()).toContain("เครื่องชั่ง");
   expect(hero.find("[data-hero-poster] img").attr("src")).toMatch(posterRequest);
+  expect(hero.find("[data-hero-poster] img").attr("alt")).toBe(
+    "เครื่องชั่งดิจิทัล SUNFORD บนรถขายผักสด",
+  );
   expect(hero.find('a[href*="section=contact"]')).toHaveLength(1);
+  expect(hero.find('a[href="/products"]')).toHaveLength(1);
   expect($("head title").text()).toBe("SUNFORD เครื่องชั่งดิจิทัลและโซลูชันการชั่ง");
   expect($('head meta[name="description"]').attr("content")).toContain("บริการหลังการขาย");
-  expect($('head link[rel="canonical"]').attr("href")).toBe("https://sunford-web.vercel.app/");
+  expect($('head link[rel="canonical"]').attr("href")).toBe(getSiteOrigin());
+  expect($('head meta[property="og:site_name"]').attr("content")).toBe("SUNFORD");
+  expect($('head meta[property="og:locale"]').attr("content")).toBe("th_TH");
   expect($('head meta[property="og:image"]').attr("content")).toBe(
-    "https://sunford-web.vercel.app/videos/sunford-poster-1920.webp",
+    getSiteUrl("/videos/sunford-poster-1920.webp"),
+  );
+  expect($('head meta[property="og:image:width"]').attr("content")).toBe("1920");
+  expect($('head meta[property="og:image:height"]').attr("content")).toBe("856");
+  expect($('head meta[name="twitter:card"]').attr("content")).toBe("summary_large_image");
+  expect($('head meta[name="twitter:image"]').attr("content")).toBe(
+    getSiteUrl("/videos/sunford-poster-1920.webp"),
+  );
+
+  const softwareResponse = await request.get("/software");
+  expect(softwareResponse.ok()).toBe(true);
+  const $software = load(await softwareResponse.text());
+  expect($software('head meta[name="twitter:card"]').attr("content")).not.toBe(
+    "summary_large_image",
   );
 });
 

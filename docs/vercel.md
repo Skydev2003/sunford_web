@@ -15,15 +15,18 @@
 
 ## Environment Variables
 
-| Variable                  | Production                                                                   | Preview                                                            |
-| ------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `QUOTATION_DATABASE_URL`  | direct/session connection ของทะเบียน ecommerce.quotation_issues ใน Warehouse | ทะเบียนทดสอบที่เตรียมด้วย setup เดียวกัน แยกจาก counter production |
-| `APP_ENV`                 | ไม่ต้องตั้ง; ถ้าตั้งให้เป็น `production`                                     | ไม่ต้องตั้ง; ถ้าตั้งให้เป็น `uat`                                  |
-| `NEXT_TELEMETRY_DISABLED` | `1` (เลือกตั้งได้)                                                           | `1` (เลือกตั้งได้)                                                 |
+| Variable                  | Production                                                                                              | Preview                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `QUOTATION_DATABASE_URL`  | direct/session connection ของทะเบียน ecommerce.quotation_issues ใน Warehouse                            | ทะเบียนทดสอบที่เตรียมด้วย setup เดียวกัน แยกจาก counter production |
+| `NEXT_PUBLIC_SITE_URL`    | โดเมนหลักแบบ `https://...` ของบริษัทเมื่อพร้อม cutover (หากไม่ตั้งใช้ `https://sunford-web.vercel.app`) | ไม่ต้องตั้ง (ใช้ค่าเริ่มต้น `https://sunford-web.vercel.app`)      |
+| `APP_ENV`                 | ไม่ต้องตั้ง; ถ้าตั้งให้เป็น `production`                                                                | ไม่ต้องตั้ง; ถ้าตั้งให้เป็น `uat`                                  |
+| `NEXT_TELEMETRY_DISABLED` | `1` (เลือกตั้งได้)                                                                                      | `1` (เลือกตั้งได้)                                                 |
 
 คัดลอกเฉพาะ value จาก environment ที่ยืนยันแล้ว ไม่ใส่ชื่อ key ซ้ำหรือเครื่องหมายคำพูดครอบ ค่า Warehouse และทะเบียนเป็น server-only แอปไม่ใช้ Supabase Auth/Storage/ฐานเดิมสำหรับข้อมูล runtime แล้ว ลบค่า DATABASE_URL/DIRECT_URL/SUPABASE_* เก่าหลังตรวจ cutover และ redeploy ให้ครบทุก target ที่ใช้งาน
 
 `APP_ENV` ที่สคริปต์อนุมานมีผลกับ process ที่ build เท่านั้น health check จึงอ่าน `VERCEL_ENV` ที่ runtime ด้วย Production จะแสดง `production` และ Preview จะแสดง `uat`
+
+เมื่อรัน Playwright บนเครื่อง `playwright.config.ts` จะโหลด `.env.local` และ `.env` ผ่าน `@next/env` ให้ตรงกับ Next.js ส่วนการรัน Playwright ทดสอบกับเว็บที่ deploy ด้วยโดเมนจริง ให้ส่ง `NEXT_PUBLIC_SITE_URL` คู่กับ `PLAYWRIGHT_BASE_URL` เช่น `PLAYWRIGHT_BASE_URL=https://<domain> NEXT_PUBLIC_SITE_URL=https://<domain> npx playwright test` เพื่อให้การตรวจ `canonical` และ Open Graph ใช้โดเมนเดียวกันกับฝั่งเซิร์ฟเวอร์
 
 ## Production และ Preview
 

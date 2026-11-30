@@ -6,7 +6,8 @@ export const companyIntro = {
   brand: "ABOUT SUNFORD",
   title: "SUNFORD",
   tagline: "คู่คิดทุกธุรกิจของคุณ",
-  description: "เครื่องชั่งดิจิทัลและโซลูชันธุรกิจ พร้อมบริการหลังการขาย",
+  description:
+    "เครื่องชั่งดิจิทัล เครื่องชั่งอุตสาหกรรม และระบบ POS จาก SUNFORD พร้อมบริการหลังการขาย",
   benefits: [
     { title: "คุณภาพที่วางใจ", description: "แข็งแรง ทนทาน" },
     { title: "ใช้งานง่าย", description: "เพื่อทุกธุรกิจ" },
