@@ -216,7 +216,7 @@ const approvedMenus: MenuContract[] = [
   },
   {
     label: "อินดิเคเตอร์แท่นชั่ง",
-    href: "/indicators",
+    href: "/platforms/indicators",
     columns: [
       {
         label: "สินค้า",
@@ -519,7 +519,7 @@ test("the shared Navbar gets the approved category order without mutating CMS da
   );
   assert.deepEqual(
     items.slice(1, 6).map(({ href }) => href),
-    productCategoryDefinitions.map(({ id }) => `/${id}`),
+    ["/scales", "/platforms/indicators", "/platforms", "/pos", "/accessories"],
   );
   assert.equal(JSON.stringify(defaultNavigation), before);
 });
@@ -571,7 +571,7 @@ test("the five chapter rails keep their category labels and product destinations
         actual.links.map(({ label, href, disabled }) => [label, href, Boolean(disabled)]),
         href === "/scales"
           ? scaleChapters
-          : href === "/indicators"
+          : href === "/platforms/indicators"
             ? indicatorChapters
             : href === "/platforms"
               ? platformChapters
@@ -681,7 +681,7 @@ test("the guide appears once at the top level and saved Services copies are remo
   );
   assert.equal(result.links.filter((link) => link.href === href).length, 0);
   assert.ok(columns(guides[0]).every((column) => column.links.every((link) => link.href !== href)));
-  const indicatorHelp = items.find((item) => item.href === "/indicators")!;
+  const indicatorHelp = items.find((item) => item.href === "/platforms/indicators")!;
   assert.ok(
     !columns(indicatorHelp).some((column) => column.links.some((link) => link.href === href)),
   );
@@ -754,7 +754,7 @@ test("the Platform menu uses the appropriate feature links for the selected prod
   const features = menus.find(({ href }) => href === "/platforms")!.groups![0].linksByProduct!;
   assert.deepEqual(
     features["/platforms/indicators"],
-    menus.find(({ href }) => href === "/indicators")!.groups![0].links,
+    menus.find(({ href }) => href === "/platforms/indicators")!.groups![0].links,
   );
   assert.deepEqual(
     features["/platforms/structures"].map(({ label, href, disabled }) => [

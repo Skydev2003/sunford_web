@@ -38,6 +38,7 @@ import {
   resolveContentPath,
   staticContentParams,
 } from "@/features/content/data/static-content-params";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const instant = false;
 export function generateStaticParams() {
@@ -60,6 +61,7 @@ export function generateStaticParams() {
       .filter(
         ({ path, kind }) =>
           !explicitPaths.includes(path) &&
+          !explicitPaths.includes(sectionPagePath(path)) &&
           (kind !== "article" ||
             publishedEditorialArticlePaths.has(path) ||
             Boolean(getEditorialSection(path))),
@@ -75,6 +77,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { path } = await params;
   const pathname = resolveContentPath(`/${path.join("/")}`);
+  if (pathname === "/solutions") {
+    return {
+      title: "โซลูชันตามธุรกิจ",
+      description: "เลือกโซลูชันเครื่องชั่งและการเชื่อมต่อข้อมูลให้เหมาะกับงานของคุณจาก SUNFORD",
+      alternates: { canonical: getSiteUrl(pathname) },
+    };
+  }
   const editorial = getEditorialSection(pathname);
   if (editorial)
     return {
@@ -83,12 +92,12 @@ export async function generateMetadata({
         editorial.path === editorialArticlesPath
           ? "รวมบทความและเคล็ดลับการใช้งานเครื่องชั่งจากซันฟอร์ด"
           : editorialUnavailable,
-      alternates: { canonical: `https://sunford-web.vercel.app${editorial.path}` },
+      alternates: { canonical: getSiteUrl(editorial.path) },
     };
   const solution = solutionDetails[pathname];
   if (solution) {
     const description = solution.description ?? getSolutionGuidance(pathname)?.summary;
-    return { title: solution.title, description };
+    return { title: solution.title, description, alternates: { canonical: getSiteUrl(pathname) } };
   }
   const page = await getContentPage(pathname);
   const section = page && !page.managed ? getProductSection(page.path) : undefined;
@@ -97,6 +106,7 @@ export async function generateMetadata({
       title: "รู้จักซันฟอร์ด",
       description:
         "รู้จักซันฟอร์ด (SUNFORD) และความตั้งใจในการพัฒนาเครื่องชั่งดิจิทัลที่มีคุณภาพ แข็งแรงทนทาน ใช้งานง่าย พร้อมบริการหลังการขาย",
+      alternates: { canonical: getSiteUrl("/about-us") },
     };
   }
   if (page?.path === "/service" && !page.managed) {
@@ -104,15 +114,13 @@ export async function generateMetadata({
       title: "บริการหลังการขาย",
       description:
         "ขั้นตอนการส่งซ่อม เปลี่ยน เคลม คืนสินค้า และนัดรับสินค้าที่โรงงานซันฟอร์ด พร้อมที่อยู่ เบอร์โทร และช่องทางติดต่อฝ่ายบริการลูกค้า",
+      alternates: { canonical: getSiteUrl("/service") },
     };
   }
   return {
     title: section?.title ?? page?.title ?? "ไม่พบข้อมูล",
     description: page?.text.replace(/\s+/g, " ").slice(0, 160),
-    ...(page &&
-      sectionPagePath(page.path) !== page.path && {
-        alternates: { canonical: `https://sunford-web.vercel.app${sectionPagePath(page.path)}` },
-      }),
+    ...(page && { alternates: { canonical: getSiteUrl(sectionPagePath(page.path)) } }),
   };
 }
 export default async function SourceContentPage({

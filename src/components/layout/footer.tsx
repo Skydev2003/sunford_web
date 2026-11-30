@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getSettings } from "@/features/site/server/documents";
 import { patchSection } from "@/features/site/server/section-tree";
 import { ContactBannerVisibility } from "@/components/contact/contact-banner-visibility";
+import { FooterNavigationGroup } from "./footer-navigation-group";
 import { NavigationBackground } from "./navigation-background";
 import { footerNavigation, footerLegalLinks } from "@/features/site/data/footer-navigation";
 import { siteMenuLabel } from "@/features/site/data/site-menu-labels";
@@ -120,37 +121,18 @@ function FooterTemplate(site: SiteSettings) {
                   />
                 </svg>
               </a>
-              <a
+              <Link
                 href={sunford.website}
                 className="footer-social-website"
                 aria-label="เว็บไซต์ Sunford"
-                target="_blank"
-                rel="noreferrer"
               >
                 <Globe size={20} />
-              </a>
+              </Link>
             </div>
           </div>
           {footerNavigation.map((group) => (
             <div className="footer-column" key={group.label}>
-              <nav className="footer-links footer-desktop" aria-label={group.label}>
-                <h3>{group.label}</h3>
-                {group.links.map((entry) => (
-                  <Link key={entry.href} href={entry.href}>
-                    {entry.label}
-                  </Link>
-                ))}
-              </nav>
-              <details className="footer-mobile" data-return-scope={`footer-${group.label}`}>
-                <summary>{group.label}</summary>
-                <nav className="footer-links" aria-label={group.label}>
-                  {group.links.map((entry) => (
-                    <Link key={entry.href} href={entry.href}>
-                      {entry.label}
-                    </Link>
-                  ))}
-                </nav>
-              </details>
+              <FooterNavigationGroup label={group.label} links={group.links} />
             </div>
           ))}
         </div>

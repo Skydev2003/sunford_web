@@ -16,6 +16,8 @@ test("home response contains Hero markup and page-specific search metadata", asy
   expect(response.ok()).toBe(true);
   const $ = load(await response.text());
   const hero = $("[data-hero-scene]");
+  expect(hero.closest("[hidden]")).toHaveLength(0);
+  expect($('[data-home-section="2"]').closest("[hidden]")).toHaveLength(0);
   expect(hero.find("h1").text()).toContain("เครื่องชั่ง");
   expect(hero.find("[data-hero-poster] img").attr("src")).toMatch(posterRequest);
   expect(hero.find("[data-hero-poster] img").attr("alt")).toBe(
@@ -38,12 +40,49 @@ test("home response contains Hero markup and page-specific search metadata", asy
     getSiteUrl("/videos/sunford-poster-1920.webp"),
   );
 
+  const jsonLdScript = $('main script[type="application/ld+json"]');
+  expect(jsonLdScript).toHaveLength(1);
+  const schema = JSON.parse(jsonLdScript.text());
+  expect(schema["@context"]).toBe("https://schema.org");
+  expect(schema["@graph"]).toEqual([
+    expect.objectContaining({
+      "@type": "WebSite",
+      "@id": `${getSiteOrigin()}/#website`,
+      name: "SUNFORD",
+      url: getSiteUrl("/"),
+    }),
+    expect.objectContaining({
+      "@type": "Organization",
+      "@id": `${getSiteOrigin()}/#organization`,
+      name: "SUNFORD",
+      telephone: "+66-34-276-999",
+      logo: expect.objectContaining({
+        "@type": "ImageObject",
+        url: getSiteUrl("/images/sunford-logo.png"),
+      }),
+    }),
+    expect.objectContaining({
+      "@type": "LocalBusiness",
+      "@id": `${getSiteOrigin()}/#service-center`,
+      name: "ศูนย์บริการลูกค้าซันฟอร์ด",
+      address: expect.objectContaining({
+        postalCode: "73130",
+        addressCountry: "TH",
+      }),
+    }),
+  ]);
+  expect("image" in schema["@graph"][2]).toBe(false);
+
   const softwareResponse = await request.get("/software");
   expect(softwareResponse.ok()).toBe(true);
   const $software = load(await softwareResponse.text());
   expect($software('head meta[name="twitter:card"]').attr("content")).not.toBe(
     "summary_large_image",
   );
+  const websiteLink = $software("footer.site-footer .footer-social-website");
+  expect(websiteLink.attr("href")).toBe("/");
+  expect(websiteLink.attr("target")).toBeUndefined();
+  expect($software("footer.site-footer nav.footer-links")).toHaveLength(3);
 });
 
 async function ready(page: Page) {
@@ -120,7 +159,9 @@ for (const [width, height] of [
     );
     expect(
       requests.filter((url) =>
-        /\/videos\/sunford-web\.mp4|\/images\/hero\/|\.glb(?:\?|$)|model-viewer/.test(url),
+        /\/videos\/sunford-web(?:-mobile)?\.mp4|\/images\/hero\/|\.glb(?:\?|$)|model-viewer/.test(
+          url,
+        ),
       ),
     ).toEqual([]);
     const posterRequests = requests.filter((url) => posterRequest.test(url));
@@ -143,6 +184,33 @@ test("Hero content and video playback start on opening the homepage", async ({ p
         .evaluate((video: HTMLVideoElement) => video.paused),
     )
     .toBe(false);
+});
+
+test("mobile Hero loads the smaller video after its poster is ready", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const desktopRequests: string[] = [];
+  let posterFinished = false;
+  page.on("requestfinished", (request) => {
+    if (posterRequest.test(new URL(request.url()).pathname)) posterFinished = true;
+  });
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/videos/sunford-web.mp4")
+      desktopRequests.push(request.url());
+  });
+  const mobileVideo = page.waitForRequest("**/videos/sunford-web-mobile.mp4");
+  await page.goto("/");
+  await expect(heroPoster(page)).toBeVisible();
+  await mobileVideo;
+  expect(posterFinished).toBe(true);
+  await expect
+    .poll(() =>
+      scene(page)
+        .locator("video")
+        .evaluate((video: HTMLVideoElement) => video.paused),
+    )
+    .toBe(false);
+  expect(desktopRequests).toEqual([]);
 });
 
 test("video plays in view and pauses offscreen, then resumes", async ({ page }) => {
@@ -168,7 +236,7 @@ test("live reduced motion pauses the video and disables section reveal", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   const videoRequests: string[] = [];
   page.on("request", (request) => {
-    if (new URL(request.url()).pathname === "/videos/sunford-web.mp4")
+    if (/^\/videos\/sunford-web(?:-mobile)?\.mp4$/.test(new URL(request.url()).pathname))
       videoRequests.push(request.url());
   });
   await page.goto("/");
@@ -217,7 +285,7 @@ for (const width of [1440, 390]) {
       const page = await context.newPage();
       const videoRequests: string[] = [];
       page.on("request", (request) => {
-        if (new URL(request.url()).pathname === "/videos/sunford-web.mp4")
+        if (/^\/videos\/sunford-web(?:-mobile)?\.mp4$/.test(new URL(request.url()).pathname))
           videoRequests.push(request.url());
       });
       const poster = page.waitForResponse(posterRequest);

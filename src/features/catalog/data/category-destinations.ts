@@ -1,4 +1,5 @@
 import { getProductSubcategoryPage } from "./product-subcategory-pages";
+import { platformIndicatorsPath } from "./catalog-overview-features";
 import { legacySoftwareCatalogPath, sunford } from "@/features/home/data/brand";
 import { mainPageRedirects, sectionPagePath } from "@/features/site/data/main-page-paths";
 import {
@@ -33,6 +34,7 @@ export function resolveCategoryHref(href: string): string {
   if (
     page &&
     (source.pathname === productCategoryPath(page.categoryId) ||
+      (source.pathname === platformIndicatorsPath && page.categoryId === "indicators") ||
       source.pathname === legacyProductCategoryPath(page.categoryId) ||
       source.pathname === productCategoryAliasPath(page.categoryId) ||
       (source.pathname === "/products" && source.searchParams.get("category") === page.categoryId))

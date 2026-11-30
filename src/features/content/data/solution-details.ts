@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 import type { Product } from "@/features/catalog/types";
 import { additionalScaleSubcategoryPages } from "@/features/catalog/data/additional-subcategory-pages";
+import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import { mesPaths } from "./mes-paths";
 
 type Destination = { href: string; label: string };
@@ -16,7 +18,7 @@ type Solution = {
 const details = { href: "/service/technical-specification", label: "ค้นหาคู่มือและสเปกสินค้า" };
 const software = { href: "/software", label: "ดาวน์โหลดซอฟต์แวร์" };
 const industrial = { href: "/scales/industrial", label: "สำรวจเครื่องชั่งอุตสาหกรรม" };
-const indicators = { href: "/indicators", label: "สำรวจอินดิเคเตอร์แท่นชั่ง" };
+const indicators = { href: platformIndicatorsPath, label: "สำรวจอินดิเคเตอร์แท่นชั่ง" };
 const printers = { href: "/accessories/printers", label: "สำรวจเครื่องพิมพ์" };
 const pos = { href: "/pos", label: "สำรวจระบบ POS" };
 const mes = { href: mesPaths.overview, label: "ระบบ MES" };
@@ -231,11 +233,12 @@ export const solutionDetails: Readonly<Record<string, Solution>> = {
 
 export function getSolutionMetadata(path: string): Metadata {
   const { title, description } = solutionDetails[path];
+  const canonical = getSiteUrl(path);
   return {
     title,
     description,
-    alternates: { canonical: `https://sunford-web.vercel.app${path}` },
-    openGraph: { title, description, url: `https://sunford-web.vercel.app${path}` },
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical },
   };
 }
 

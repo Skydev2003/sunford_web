@@ -32,6 +32,10 @@ test("known category links retain their category and exact current subcategory",
     assert.equal(resolveCategoryHref(old), expected);
   assert.equal(resolveCategoryHref("/collections/stainless-steel-platforms"), "/platforms");
   assert.equal(resolveCategoryHref("/collections/printers"), "/accessories");
+  assert.equal(
+    resolveCategoryHref("/platforms/indicators?subcategory=indicator-led&trace=keep"),
+    "/indicators/led?trace=keep",
+  );
 });
 
 test("unrelated links stay unchanged and a corrected category cannot retain stale filters", () => {
@@ -138,11 +142,15 @@ test("CMS legacy and corrected links project identically with live feature colum
 
 test("each guide returns to its own current Navbar category and has no legacy category targets", () => {
   for (const guide of buyingGuides) {
-    assert.equal(guide.productHref, `/${guide.slug}`);
+    assert.equal(
+      guide.productHref,
+      guide.slug === "indicators" ? "/platforms/indicators" : `/${guide.slug}`,
+    );
     for (const { href } of guide.sections.flatMap((section) => section.links))
       assert.ok(
         Boolean(getProductSubcategoryPageByHref(href)) ||
           isProductCategoryPath(href) ||
+          href === "/platforms/indicators" ||
           href === "/software",
         href,
       );

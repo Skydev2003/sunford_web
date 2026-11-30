@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { getProducts } from "@/features/catalog/server/product-repository";
 import { ProductImage } from "@/components/ui/product-image";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function ProductsPage() {
   const products = await getProducts();

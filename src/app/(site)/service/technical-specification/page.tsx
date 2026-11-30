@@ -7,6 +7,7 @@ import {
   guidebookChapterPath,
   installationGuides,
   productAdvice,
+  technicalManualIndex,
   technicalManualPath,
   usageGuide,
 } from "@/features/content/data/technical-manuals";
@@ -14,6 +15,7 @@ import {
   prepareTechnicalManualChapter,
   technicalManuals,
 } from "@/features/content/server/technical-manuals";
+import { getSiteUrl } from "@/lib/site-url";
 import { GuidebookFragment } from "./guidebook-fragment";
 import styles from "./technical-specification.module.css";
 
@@ -45,6 +47,7 @@ const manualChapters = [
 export const metadata: Metadata = {
   title,
   description: "อ่านคู่มือการใช้งาน ดูแลรักษา และติดตั้งเครื่องชั่งและอุปกรณ์ซันฟอร์ด",
+  alternates: { canonical: getSiteUrl(technicalManualIndex) },
 };
 
 type Props = { searchParams: Promise<{ guide?: string | string[] }> };

@@ -1,13 +1,14 @@
 "use client";
 import { productCategoryPath } from "../data/category-paths";
 import { platformSpecBuilderPath } from "../data/platform-spec-builder-path";
-import type { OverviewFeature } from "../data/catalog-overview-features";
+import { platformIndicatorsPath, type OverviewFeature } from "../data/catalog-overview-features";
 import { useReturnState } from "@/features/site/history/return-state";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { getPrimaryNavigationItems } from "@/features/site/data/primary-navigation";
 
 import {
   Suspense,
+  use,
   useCallback,
   useEffect,
   useId,
@@ -353,6 +354,54 @@ function FinderQuerySync({
   return null;
 }
 
+function OverviewFeatureResults({
+  feature,
+  children,
+}: {
+  feature?: Promise<OverviewFeature | undefined>;
+  children: (value?: OverviewFeature) => ReactNode;
+}) {
+  return children(feature ? use(feature) : undefined);
+}
+
+function OverviewFeatureBadge({
+  overviewFeature,
+  href,
+}: {
+  overviewFeature: OverviewFeature;
+  href: string;
+}) {
+  const featureStatusRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    let frame: number;
+    const scrollToResults = () => {
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          featureStatusRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+        });
+      });
+    };
+    if (document.readyState === "complete") scrollToResults();
+    else window.addEventListener("load", scrollToResults, { once: true });
+    return () => {
+      window.removeEventListener("load", scrollToResults);
+      cancelAnimationFrame(frame);
+    };
+  }, [overviewFeature]);
+  return (
+    <p
+      ref={featureStatusRef}
+      className={`${styles.sectionInner} ${styles.featureStatus}`}
+      data-active-catalog-feature
+    >
+      <span>{overviewFeature.label}</span>
+      <Link className={styles.textLink} href={href}>
+        ล้างตัวกรอง
+      </Link>
+    </p>
+  );
+}
+
 export function ProductsOverview({
   products,
   categories,
@@ -383,7 +432,7 @@ export function ProductsOverview({
   primaryLineupId?: string;
   listingFilters?: ReactNode;
   listingHref?: string;
-  overviewFeature?: OverviewFeature;
+  overviewFeature?: Promise<OverviewFeature | undefined>;
   heading?: string;
 }) {
   const router = useRouter();
@@ -399,30 +448,12 @@ export function ProductsOverview({
   useCatalogAnchor(headingAnchor);
   useCatalogAnchor(primaryLineupId);
   const primaryResultsId = primaryLineupId ?? "catalog-feature-results";
-  const featureStatusRef = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (!overviewFeature) return;
-    let frame: number;
-    const scrollToResults = () => {
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          featureStatusRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
-        });
-      });
-    };
-    if (document.readyState === "complete") scrollToResults();
-    else window.addEventListener("load", scrollToResults, { once: true });
-    return () => {
-      window.removeEventListener("load", scrollToResults);
-      cancelAnimationFrame(frame);
-    };
-  }, [overviewFeature]);
   const categoryEntrance = Boolean(indexContent) || categoryLineup;
   const categoryItems = activeCategory?.subcategories ?? categories;
   const categoryHref = categoryId ? productCategoryPath(categoryId) : undefined;
   const categoryMenu = categoryHref
     ? getPrimaryNavigationItems(navigation, readySubcategoryHrefs, "category-chapters").find(
-        (item) => item.href === categoryHref,
+        (item) => item.href === (indicators ? platformIndicatorsPath : categoryHref),
       )
     : undefined;
   const companionEquipment = indicators
@@ -552,26 +583,12 @@ export function ProductsOverview({
     : featuredFirst.slice(0, 6);
   const placementProducts = selectedGroup ? new Set(selectedGroup.productIds) : null;
   const materialProducts = selectedMaterial ? new Set(selectedMaterial.productIds) : null;
-  const featureProducts = overviewFeature ? new Set(overviewFeature.productIds) : null;
-  const lineupProducts = lineup.filter(
+  const matchingLineup = lineup.filter(
     ({ id }) =>
-      (!featureProducts || featureProducts.has(id)) &&
       (!placementProducts || placementProducts.has(id)) &&
       (!materialProducts || materialProducts.has(id)),
   );
   const filterBaseHref = listingHref ?? categoryHref;
-  const featureBadge = overviewFeature && filterBaseHref && (
-    <p
-      ref={featureStatusRef}
-      className={`${styles.sectionInner} ${styles.featureStatus}`}
-      data-active-catalog-feature
-    >
-      <span>{overviewFeature.label}</span>
-      <Link className={styles.textLink} href={filterBaseHref}>
-        ล้างตัวกรอง
-      </Link>
-    </p>
-  );
   const hasFeaturedGallery = scales && featuredFirst.length > 0;
   const heroes = hasFeaturedGallery ? featuredFirst.slice(0, 2) : [];
   const playing =
@@ -1277,82 +1294,119 @@ export function ProductsOverview({
                   </button>
                 )}
               </div>
-              {indicators && featureBadge}
-              {listingFilters}
-              {!indicators && featureBadge}
-              {showChapterFilters && (
-                <div className={styles.lineupFilters} role="group" aria-label="กรองผลิตภัณฑ์">
-                  <SegmentedFilter value={selectedGroup?.id ?? "all"}>
-                    <button
-                      type="button"
-                      aria-pressed={!selectedGroup}
-                      aria-controls="products-lineup"
-                      disabled={!hydrated}
-                      onClick={() => selectLineupFilter(null)}
-                    >
-                      ทุกผลิตภัณฑ์
-                    </button>
-                    {chapterItems.map((item) => (
-                      <button
-                        type="button"
-                        key={item.id}
-                        aria-pressed={selectedGroup?.id === item.id}
-                        aria-controls="products-lineup"
-                        disabled={!hydrated || item.disabled}
-                        onClick={() => selectLineupFilter(item.id)}
-                      >
-                        {item.label}
-                      </button>
-                    ))}
-                  </SegmentedFilter>
-                </div>
-              )}
-              {materialOptions.length > 0 && (
-                <div className={styles.lineupFilters} role="group" aria-label="กรองตามวัสดุ">
-                  <SegmentedFilter value={selectedMaterial?.id ?? "all"}>
-                    <button
-                      type="button"
-                      aria-pressed={!selectedMaterial}
-                      aria-controls="products-lineup"
-                      disabled={!hydrated}
-                      onClick={() => selectLineupFilter(null, null)}
-                    >
-                      ทุกวัสดุ
-                    </button>
-                    {materialOptions.map(({ id, label }) => (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={selectedMaterial?.id === id}
-                        aria-controls="products-lineup"
-                        disabled={!hydrated}
-                        onClick={() => selectLineupFilter(null, id)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </SegmentedFilter>
-                </div>
-              )}
-              {categoryLineup && (
-                <p className={styles.lineupStatus} role="status">
-                  {lineupProducts.length > 0
-                    ? `${lineupProducts.length} รุ่น`
-                    : "ยังไม่มีรุ่นสินค้าในกลุ่มนี้"}
-                </p>
-              )}
-              <Gallery
-                key={lineupRevision}
-                id="products-lineup"
-                label="เลื่อนผลิตภัณฑ์"
-                returnKey={railScope && `${railScope}.lineup.${lineupRevision}`}
-                prepareImages
+              <Suspense
+                fallback={
+                  <p className={styles.lineupStatus} role="status">
+                    กำลังโหลดรายการสินค้า…
+                  </p>
+                }
               >
-                {lineupProducts.length === 0 && categoryLineup && (
-                  <li className={styles.lineupEmpty}>ยังไม่มีรุ่นสินค้าในกลุ่มนี้</li>
-                )}
-                {lineupProducts.map((product, index) => renderLineupProduct(product, index))}
-              </Gallery>
+                <OverviewFeatureResults feature={overviewFeature}>
+                  {(feature) => {
+                    const selectedIds = feature && new Set(feature.productIds);
+                    const shownModels = new Set<string>();
+                    const lineupProducts = matchingLineup.filter(({ id, slug }) => {
+                      if ((selectedIds && !selectedIds.has(id)) || shownModels.has(slug))
+                        return false;
+                      shownModels.add(slug);
+                      return true;
+                    });
+                    const featureBadge = feature && filterBaseHref && (
+                      <OverviewFeatureBadge overviewFeature={feature} href={filterBaseHref} />
+                    );
+                    return (
+                      <>
+                        {indicators && featureBadge}
+                        {listingFilters}
+                        {!indicators && featureBadge}
+                        {showChapterFilters && (
+                          <div
+                            className={styles.lineupFilters}
+                            role="group"
+                            aria-label="กรองผลิตภัณฑ์"
+                          >
+                            <SegmentedFilter value={selectedGroup?.id ?? "all"}>
+                              <button
+                                type="button"
+                                aria-pressed={!selectedGroup}
+                                aria-controls="products-lineup"
+                                disabled={!hydrated}
+                                onClick={() => selectLineupFilter(null)}
+                              >
+                                ทุกผลิตภัณฑ์
+                              </button>
+                              {chapterItems.map((item) => (
+                                <button
+                                  type="button"
+                                  key={item.id}
+                                  aria-pressed={selectedGroup?.id === item.id}
+                                  aria-controls="products-lineup"
+                                  disabled={!hydrated || item.disabled}
+                                  onClick={() => selectLineupFilter(item.id)}
+                                >
+                                  {item.label}
+                                </button>
+                              ))}
+                            </SegmentedFilter>
+                          </div>
+                        )}
+                        {materialOptions.length > 0 && (
+                          <div
+                            className={styles.lineupFilters}
+                            role="group"
+                            aria-label="กรองตามวัสดุ"
+                          >
+                            <SegmentedFilter value={selectedMaterial?.id ?? "all"}>
+                              <button
+                                type="button"
+                                aria-pressed={!selectedMaterial}
+                                aria-controls="products-lineup"
+                                disabled={!hydrated}
+                                onClick={() => selectLineupFilter(null, null)}
+                              >
+                                ทุกวัสดุ
+                              </button>
+                              {materialOptions.map(({ id, label }) => (
+                                <button
+                                  key={id}
+                                  type="button"
+                                  aria-pressed={selectedMaterial?.id === id}
+                                  aria-controls="products-lineup"
+                                  disabled={!hydrated}
+                                  onClick={() => selectLineupFilter(null, id)}
+                                >
+                                  {label}
+                                </button>
+                              ))}
+                            </SegmentedFilter>
+                          </div>
+                        )}
+                        {categoryLineup && (
+                          <p className={styles.lineupStatus} role="status">
+                            {lineupProducts.length > 0
+                              ? `${lineupProducts.length} รุ่น`
+                              : "ยังไม่มีรุ่นสินค้าในกลุ่มนี้"}
+                          </p>
+                        )}
+                        <Gallery
+                          key={lineupRevision}
+                          id="products-lineup"
+                          label="เลื่อนผลิตภัณฑ์"
+                          returnKey={railScope && `${railScope}.lineup.${lineupRevision}`}
+                          prepareImages
+                        >
+                          {lineupProducts.length === 0 && categoryLineup && (
+                            <li className={styles.lineupEmpty}>ยังไม่มีรุ่นสินค้าในกลุ่มนี้</li>
+                          )}
+                          {lineupProducts.map((product, index) =>
+                            renderLineupProduct(product, index),
+                          )}
+                        </Gallery>
+                      </>
+                    );
+                  }}
+                </OverviewFeatureResults>
+              </Suspense>
             </section>
 
             {usesEditorialLayout && accordionSection}

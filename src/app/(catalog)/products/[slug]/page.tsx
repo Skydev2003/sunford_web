@@ -5,7 +5,11 @@ import { relatedProducts } from "@/features/catalog/data/related-products";
 import { catalogProductGroup } from "@/features/catalog/data/catalog-supplements";
 import { productCategoryDefinitions } from "@/features/catalog/data/mock-categories";
 import { productCategorySlugs } from "@/features/catalog/data/category-paths";
-import { findCatalogProduct, productPrimaryCategory } from "@/features/catalog/data/product-lookup";
+import {
+  findCatalogProduct,
+  isIndexableProductSlug,
+  productPrimaryCategory,
+} from "@/features/catalog/data/product-lookup";
 import { mesSlug } from "@/features/content/data/mes-paths";
 import { buyingGuideHref, buyingGuides } from "@/features/content/data/buying-guides";
 import type { Metadata } from "next";
@@ -47,11 +51,19 @@ import { ScaleProductDetail } from "./scale-product-detail";
 import { scaleDetailSpecifications } from "./scale-detail-specifications";
 import scaleStyles from "./scale-product-detail.module.css";
 import { catalogPageTitle } from "@/features/site/data/site-menu-labels";
-
-const siteOrigin = "https://sunford-web.vercel.app";
+import { getSiteOrigin, getSiteUrl } from "@/lib/site-url";
 
 function canonicalProductUrl(slug: string) {
-  return `${siteOrigin}/products/${encodeURIComponent(slug)}`;
+  return getSiteUrl(`/products/${encodeURIComponent(slug)}`);
+}
+
+async function productSlug(params: Promise<{ slug: string }>) {
+  const { slug } = await params;
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
 }
 
 // Resolve the product before streaming so unknown URLs retain an HTTP 404.
@@ -72,7 +84,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await productSlug(params);
   return getProductMetadata(slug);
 }
 
@@ -90,11 +102,12 @@ async function getProductMetadata(slug: string): Promise<Metadata> {
     title,
     description,
     alternates: { canonical },
+    ...(!isIndexableProductSlug(product.slug) && { robots: { index: false, follow: true } }),
     openGraph: {
       title,
       description,
       url: canonical,
-      ...(product.image && { images: [new URL(product.image, siteOrigin).href] }),
+      ...(product.image && { images: [new URL(product.image, getSiteOrigin()).href] }),
     },
   };
 }
@@ -105,7 +118,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { slug } = await params;
+  const slug = await productSlug(params);
   const product = await getProduct(slug);
   if (!product || !product.slug) notFound();
   if (product.slug !== slug) {
@@ -268,7 +281,7 @@ export default async function ProductPage({
         name: isScale ? (fact("รุ่นสินค้า") ?? product.name) : product.name,
         url: canonical,
         ...(product.description && { description: product.description }),
-        ...(product.image && { image: new URL(product.image, siteOrigin).href }),
+        ...(product.image && { image: new URL(product.image, getSiteOrigin()).href }),
         ...(brand && { brand: { "@type": "Brand", name: brand } }),
         ...(product.price != null &&
           product.price > 0 && {
@@ -287,7 +300,7 @@ export default async function ProductPage({
             "@type": "ListItem",
             position: 1,
             name: breadcrumbLabel,
-            item: `${siteOrigin}${categoryPath}`,
+            item: getSiteUrl(categoryPath),
           },
           { "@type": "ListItem", position: 2, name: product.name, item: canonical },
         ],

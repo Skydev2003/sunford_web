@@ -23,7 +23,9 @@ const topicImages: Readonly<Record<string, string>> = {
   scales: "/images/category-chapters/pos/android.webp",
 };
 
-export async function POSOverview({ overviewFeature }: { overviewFeature?: OverviewFeature } = {}) {
+export async function POSOverview({
+  overviewFeature,
+}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
   const {
     products: catalogProducts,
     categories,

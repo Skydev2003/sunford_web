@@ -69,7 +69,7 @@ for (const width of [390, 768, 1440]) {
     await expect(links).toHaveCount(6);
     expect(
       await links.evaluateAll((items) => items.map((item) => item.getAttribute("href"))),
-    ).toEqual(["/scales", "/indicators", "/platforms", "/pos", "/accessories", guide]);
+    ).toEqual(["/scales", "/platforms/indicators", "/platforms", "/pos", "/accessories", guide]);
 
     if (width < 1440) {
       await nav.getByRole("button", { name: "เลื่อนหมวดผลิตภัณฑ์ถัดไป" }).click();

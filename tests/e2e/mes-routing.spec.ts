@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { getSiteUrl } from "../../src/lib/site-url";
 
 const workflows = [
   ["batch-control", "ควบคุมชุดการผลิต"],
@@ -155,7 +156,7 @@ for (const width of [390, 1440]) {
     await expect(main.getByRole("heading", { level: 1 })).toHaveText(secondTitle);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      `https://sunford-web.vercel.app/mes/${secondId}`,
+      getSiteUrl(`/mes/${secondId}`),
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,

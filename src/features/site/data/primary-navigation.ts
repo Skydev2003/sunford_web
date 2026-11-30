@@ -290,7 +290,7 @@ export function getPrimaryNavigationItems(
           "/products",
           [
             ["เครื่องชั่ง", "/scales"],
-            ["อินดิเคเตอร์แท่นชั่ง", "/indicators"],
+            ["อินดิเคเตอร์แท่นชั่ง", platformIndicatorsPath],
             ["โครงสร้างแท่นชั่ง", "/platforms"],
             ["ระบบ POS", "/pos"],
             ["อุปกรณ์เสริม", "/accessories"],
@@ -369,8 +369,8 @@ export function getPrimaryNavigationItems(
         ),
     surface === "navbar"
       ? {
-          label: siteMenuLabel("/indicators", "อินดิเคเตอร์แท่นชั่ง"),
-          href: "/indicators",
+          label: siteMenuLabel(platformIndicatorsPath, "อินดิเคเตอร์แท่นชั่ง"),
+          href: platformIndicatorsPath,
           submenuLabel: "สินค้า",
           links: links(
             [
@@ -398,7 +398,7 @@ export function getPrimaryNavigationItems(
         }
       : menu(
           categoryLabel("indicators", "อินดิเคเตอร์แท่นชั่ง"),
-          "/indicators",
+          platformIndicatorsPath,
           [
             ["LCD", "/indicators/lcd"],
             ["LED", "/indicators/led"],
@@ -464,7 +464,7 @@ export function getPrimaryNavigationItems(
           "/platforms",
           platformPlacementPages.map(({ label, href }) => [label, href]),
           [
-            ["อินดิเคเตอร์แท่นชั่ง", "/indicators"],
+            ["อินดิเคเตอร์แท่นชั่ง", platformIndicatorsPath],
             ["ชิ้นส่วนแท่น", "/accessories/mechanical"],
             ["โหลดเซลล์และอะไหล่อิเล็กทรอนิกส์", "/accessories/electronics"],
           ],
@@ -574,7 +574,7 @@ export function getPrimaryNavigationItems(
       "จัดสเปค",
       guideHref,
       [
-        ["เลือกอินดิเคเตอร์", "/indicators"],
+        ["เลือกอินดิเคเตอร์", platformIndicatorsPath],
         ["เลือกแท่นชั่ง", "/platforms"],
         ["ดูอุปกรณ์เสริม", "/accessories"],
       ],

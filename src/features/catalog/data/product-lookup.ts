@@ -11,11 +11,18 @@ export function productPrimaryCategory(product: Product) {
 
 export function findCatalogProduct(products: Product[], slug: string) {
   const aliases: Record<string, string> = { lp50: "10728", lp51: "10730" };
-  const target = aliases[slug.toLowerCase()] ?? slug;
+  const lowerSlug = slug.toLowerCase();
+  const aliasTarget = aliases[lowerSlug];
+  const target = aliasTarget ?? slug;
   // Inventory variants of a model share one detail route. Prefer its prior public owner.
-  const matches = products.filter((product) => product.slug === target);
+  const canonicalMatches = products.filter(
+    (product) => product.slug === (aliasTarget ? lowerSlug : slug),
+  );
+  const matches = canonicalMatches.length
+    ? canonicalMatches
+    : products.filter((product) => product.slug === target);
   const exact =
-    matches.find((product) => product.legacySlug?.toLowerCase() === target.toLowerCase()) ??
+    matches.find((product) => product.legacySlug?.toLowerCase() === product.slug.toLowerCase()) ??
     matches.find((product) => product.price != null && product.price > 0 && product.image) ??
     matches[0];
   if (exact) return exact;
@@ -43,4 +50,8 @@ export function findCatalogProduct(products: Product[], slug: string) {
       product.legacySlug?.toLowerCase() === target.toLowerCase() ||
       product.sourceId?.toLowerCase() === target.toLowerCase(),
   );
+}
+
+export function isIndexableProductSlug(slug: string) {
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && !slug.startsWith("warehouse-");
 }

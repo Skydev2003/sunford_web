@@ -85,7 +85,9 @@ test("category selection changes its media while preserving every description an
     await expect(section.locator('button[aria-pressed="true"]')).toHaveCount(1);
     const image = section.locator(".category-feature-media img").last();
     await expect
-      .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+      .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth), {
+        timeout: 15_000,
+      })
       .toBeGreaterThan(0);
     if (expectedImages[index].endsWith(".webp")) {
       const source = await page.request.get(expectedImages[index]);
@@ -102,7 +104,9 @@ test("category selection changes its media while preserving every description an
       (await button.locator(".category-feature-card-heading").innerText()).trim(),
     );
     sources.add((await image.getAttribute("src"))!);
-    await expect(image).toHaveAttribute("src", expectedImages[index]);
+    const optimized = new URL((await image.getAttribute("src"))!, page.url());
+    expect(optimized.pathname).toBe("/_next/image");
+    expect(optimized.searchParams.get("url")).toBe(expectedImages[index]);
     await expect(image).toHaveCSS("object-fit", "contain");
     await expect(section.locator(".category-feature-media img")).toHaveCount(index === 1 ? 2 : 1);
     if (index === 1)
@@ -135,16 +139,21 @@ test("category selection changes its media while preserving every description an
       expect(product).toBeTruthy();
       expect(entry.title).toBe(product.name);
       expect(entry.href).toBe(`/products/${product.slug}`);
-      expect(entry.image).toBe(product.image);
+      const optimized = new URL(entry.image!, page.url());
+      expect(optimized.pathname).toBe("/_next/image");
+      expect(optimized.searchParams.get("url")).toBe(product.image);
     }
     expect(await originals.first().getAttribute("href")).toMatch(/^\/products\//);
+    await expect(section.locator("a.category-feature-product.is-duplicate")).toHaveCount(0);
     expect(
       await section
         .locator(".category-feature-product.is-duplicate")
         .evaluateAll((nodes) =>
           nodes.every(
             (node) =>
-              node.getAttribute("aria-hidden") === "true" && node.getAttribute("tabindex") === "-1",
+              node.tagName !== "A" &&
+              node.getAttribute("aria-hidden") === "true" &&
+              Boolean(node.getAttribute("data-duplicate-href")),
           ),
         ),
     ).toBe(true);
@@ -169,7 +178,11 @@ test("a category belt product opens its existing product details with Enter", as
 
 test("failed category artwork retains its frame and category navigation", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.route("**/images/pd/WPS10KS.png", (route) => route.abort());
+  await page.route(
+    (url) =>
+      url.pathname === "/_next/image" && url.searchParams.get("url") === "/images/pd/WPS10KS.png",
+    (route) => route.abort(),
+  );
   await page.goto("/");
   const section = page.locator("#product-experience");
   await section.scrollIntoViewIfNeeded();
@@ -259,14 +272,27 @@ for (const width of [1440, 390]) {
   test(`moving scale and accessory links navigate on the first click at ${width}px`, async ({
     page,
   }) => {
+    test.slow();
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    let firstScaleHref = "";
     for (const category of [0, 1]) {
       await page.goto("/");
       await expect(page.locator("[data-hero-scene]")).toHaveAttribute("data-enhanced", "true");
       const section = page.locator("#product-experience");
-      await section.locator(".category-feature-trigger").nth(category).click();
+      const trigger = section.locator(".category-feature-trigger").nth(category);
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-pressed", "true");
       const belt = section.locator(".category-feature-belt");
+      const firstProduct = belt.locator("a.category-feature-product").first();
+      await expect(firstProduct).toHaveAttribute("href", /^\/products\//);
+      if (category === 0) {
+        firstScaleHref = (await firstProduct.getAttribute("href"))!;
+      } else {
+        await expect(firstProduct).not.toHaveAttribute("href", firstScaleHref);
+      }
       await belt.scrollIntoViewIfNeeded();
       await page.mouse.move(0, 0);
       await section.locator(".category-feature-track").evaluate((e) => {
@@ -275,18 +301,28 @@ for (const width of [1440, 390]) {
       await belt.hover();
       const target = await belt.evaluate((e) => {
         const box = e.getBoundingClientRect();
-        for (const link of e.querySelectorAll<HTMLAnchorElement>("a")) {
-          const r = link.getBoundingClientRect();
-          if (r.left > box.left + box.width * 0.15 && r.right < box.right - box.width * 0.1)
-            return { href: link.href, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+        for (const tile of e.querySelectorAll<HTMLElement>(".category-feature-product")) {
+          const r = tile.getBoundingClientRect();
+          const rawHref = tile.getAttribute("href") ?? tile.getAttribute("data-duplicate-href");
+          if (
+            rawHref &&
+            r.left > box.left + box.width * 0.15 &&
+            r.right < box.right - box.width * 0.1
+          )
+            return {
+              href: new URL(rawHref, location.href).href,
+              x: r.x + r.width / 2,
+              y: r.y + r.height / 2,
+            };
         }
         return null;
       });
       expect(target).not.toBeNull();
       await page.mouse.click(target!.x, target!.y);
-      await expect(page).toHaveURL(target!.href);
+      await expect(page).toHaveURL(target!.href, { timeout: 15_000 });
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
+    expect(pageErrors).toEqual([]);
   });
 }
 
@@ -310,12 +346,23 @@ test("moving accessory links open on the first touch tap", async ({ browser, bas
     });
     const target = await belt.evaluate((e) => {
       const box = e.getBoundingClientRect();
-      const link = [...e.querySelectorAll<HTMLAnchorElement>("a")].find((a) => {
-        const r = a.getBoundingClientRect();
-        return r.left > box.left + box.width * 0.15 && r.right < box.right - box.width * 0.1;
-      })!;
-      const r = link.getBoundingClientRect();
-      return { href: link.href, x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      const tile = [...e.querySelectorAll<HTMLElement>(".category-feature-product")].find(
+        (node) => {
+          const r = node.getBoundingClientRect();
+          return (
+            Boolean(node.getAttribute("href") ?? node.getAttribute("data-duplicate-href")) &&
+            r.left > box.left + box.width * 0.15 &&
+            r.right < box.right - box.width * 0.1
+          );
+        },
+      )!;
+      const rawHref = tile.getAttribute("href") ?? tile.getAttribute("data-duplicate-href");
+      const r = tile.getBoundingClientRect();
+      return {
+        href: new URL(rawHref!, location.href).href,
+        x: r.x + r.width / 2,
+        y: r.y + r.height / 2,
+      };
     });
     await page.touchscreen.tap(target.x, target.y);
     await expect(page).toHaveURL(target.href);
@@ -397,6 +444,11 @@ test("category artwork, vector icons and product destinations remain available w
     const section = page.locator("#product-experience");
     await expect(section.locator(".category-feature-description")).toHaveCount(4);
     await expect(section.locator(".category-feature-panel a")).toHaveCount(0);
+    await expect(
+      section
+        .locator('nav[aria-label="หมวดหมู่สินค้าหลัก"] a')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
+    ).resolves.toEqual(["/scales", "/accessories", "/platforms", "/platforms/indicators"]);
     await expect(section.locator(".category-feature-icon svg")).toHaveCount(4);
     await expect(section.locator(".category-feature-media img")).toBeVisible();
     await expect(

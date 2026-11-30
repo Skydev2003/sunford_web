@@ -56,8 +56,7 @@ export function SectionTwoVideo() {
                 src="https://i.ytimg.com/vi/UF7QJSq4Qw4/maxresdefault.jpg"
                 alt=""
                 fill
-                unoptimized
-                sizes="(width < 80rem) 100vw, 1000px"
+                sizes="(width < 40rem) calc(100vw - 32px), (width < 58rem) calc(100vw - 48px), 880px"
               />
               <span className={styles.play} aria-hidden="true">
                 <Play size={26} fill="currentColor" />

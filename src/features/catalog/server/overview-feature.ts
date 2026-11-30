@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   hasDeviceConnection,
   additionalScaleSubcategoryPages,
@@ -29,6 +30,9 @@ export async function getOverviewFeature(
   feature: string,
   group?: string,
 ): Promise<OverviewFeature | undefined> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
+  cacheTag("products");
   const [{ categories }, products] = await Promise.all([
     getProductCategories(),
     getStorefrontProducts(),

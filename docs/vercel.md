@@ -26,6 +26,10 @@
 
 `APP_ENV` ที่สคริปต์อนุมานมีผลกับ process ที่ build เท่านั้น health check จึงอ่าน `VERCEL_ENV` ที่ runtime ด้วย Production จะแสดง `production` และ Preview จะแสดง `uat`
 
+เว็บบน `.vercel.app` และ Preview ส่ง `X-Robots-Tag: noindex` เมื่อพร้อม cutover ให้ตั้ง `NEXT_PUBLIC_SITE_URL` เป็น HTTPS ของโดเมนหลักใน Production แล้ว redeploy เพื่อให้โฮสต์นั้นเปิด index และประกาศ `/sitemap.xml` ตรวจ header และ URL ใน sitemap ก่อนส่งใน Google Search Console
+
+Sitemap สินค้าใช้ slug แบบ lowercase kebab-case ของแค็ตตาล็อกที่ใช้เปิดหน้ารายละเอียด URL สินค้าเดิมที่ยังใช้ชื่อภาษาไทยเปิดดูได้และส่ง `noindex` จนกว่าจะมี URL หลักตามชื่อรุ่นที่ตรวจสอบแล้ว
+
 เมื่อรัน Playwright บนเครื่อง `playwright.config.ts` จะโหลด `.env.local` และ `.env` ผ่าน `@next/env` ให้ตรงกับ Next.js ส่วนการรัน Playwright ทดสอบกับเว็บที่ deploy ด้วยโดเมนจริง ให้ส่ง `NEXT_PUBLIC_SITE_URL` คู่กับ `PLAYWRIGHT_BASE_URL` เช่น `PLAYWRIGHT_BASE_URL=https://<domain> NEXT_PUBLIC_SITE_URL=https://<domain> npx playwright test` เพื่อให้การตรวจ `canonical` และ Open Graph ใช้โดเมนเดียวกันกับฝั่งเซิร์ฟเวอร์
 
 ## Production และ Preview

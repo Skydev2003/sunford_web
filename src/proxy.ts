@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { publicPath } from "@/features/content/data/public-paths.mjs";
 import { resolveCategoryHref } from "@/features/catalog/data/category-destinations";
-import { legacyPlatformFilterHref } from "@/features/catalog/data/catalog-overview-features";
+import {
+  legacyPlatformFilterHref,
+  platformIndicatorsPath,
+} from "@/features/catalog/data/catalog-overview-features";
 import { legacyScaleOverviewPaths } from "@/features/site/data/main-page-paths";
 import { getSnapshotProducts } from "@/features/content/data/catalog-snapshot";
 import { findCatalogProduct } from "@/features/catalog/data/product-lookup";
@@ -43,12 +46,14 @@ export async function proxy(request: NextRequest) {
   if (
     productSlug &&
     (/^warehouse-|^(?:g?\d+|lp5[01])$/i.test(productSlug) ||
+      /[^\x00-\x7f]/.test(productSlug) ||
       productSlug !== productSlug.toLowerCase() ||
       importedProductAliases.has(productSlug.toLowerCase()))
   ) {
     const products = await readRedirectCatalog();
     const product = findCatalogProduct(products, productSlug);
-    if (product?.slug && product.slug !== productSlug) {
+    if (product?.slug === productSlug) return NextResponse.next();
+    if (product?.slug) {
       const destination = request.nextUrl.clone();
       destination.pathname = `/products/${encodeURIComponent(product.slug)}`;
       return NextResponse.redirect(destination, 308);
@@ -64,6 +69,7 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.searchParams.has("subcategory") &&
     (pathname === "/scales" ||
       pathname === "/platforms" ||
+      pathname === platformIndicatorsPath ||
       legacyScaleOverviewPaths.includes(pathname) ||
       (pathname === "/products" && request.nextUrl.searchParams.get("category") === "scales"))
   ) {

@@ -4,6 +4,7 @@ import { ContactChannels } from "@/features/content/components/contact-page";
 import { AfterSalesPage } from "@/features/content/components/after-sales-page";
 import { getContentPageIndex } from "@/features/content/server/content-repository";
 import { SiteLoading } from "@/features/site/components/site-loading";
+import { getSiteUrl } from "@/lib/site-url";
 import SourceContentPage, {
   generateMetadata as getSourceMetadata,
 } from "@/app/(site)/[...path]/page";
@@ -15,9 +16,11 @@ type Props = { searchParams: Promise<{ section?: string | string[] }> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const metadata = await getSourceMetadata(props);
-  return (await searchParams).section === "contact"
-    ? { ...metadata, title: "ติดต่อเรา" }
-    : metadata;
+  return {
+    ...metadata,
+    ...((await searchParams).section === "contact" && { title: "ติดต่อเรา" }),
+    alternates: { canonical: getSiteUrl(pathname) },
+  };
 }
 
 export default async function ServiceRoute({ searchParams }: Props) {

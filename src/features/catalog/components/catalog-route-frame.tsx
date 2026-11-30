@@ -42,8 +42,9 @@ export function CatalogRouteFrame({
   useStaggerBounce(root, listingFamily ?? pathname);
   const homePage = pathname === "/";
   const servicePage = pathname === "/service";
-  const streamSiteChrome = homePage || servicePage;
   const productsPage = isCatalogOverviewPath(pathname);
+  const streamSiteChrome =
+    homePage || servicePage || productsPage || /^\/products\/[^/]+$/.test(pathname);
   const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
   return (
     <OverlayHostContext.Provider value={setOverlayHost}>
@@ -53,7 +54,7 @@ export function CatalogRouteFrame({
         data-home-route={homePage || undefined}
         data-page-surface={servicePage ? "paper" : undefined}
       >
-        <a href="#main-content" className="skip-link">
+        <a href="#main-content" className="skip-link" data-skip-link>
           ข้ามไปยังเนื้อหา
         </a>
         {streamSiteChrome ? (

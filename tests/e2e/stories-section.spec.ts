@@ -32,6 +32,7 @@ test("homepage stories show all nine Sunford articles in the dark focus carousel
   for (const [index, { path, cover }] of featuredEditorialArticles.entries()) {
     const card = cards.nth(index);
     await expect(card).toHaveAttribute("href", path);
+    await expect(card).not.toHaveAttribute("target", "_blank");
     const image = card.locator("img");
     await expect(image).toHaveCSS("object-fit", "cover");
     expect(

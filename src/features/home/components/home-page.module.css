@@ -81,8 +81,22 @@
   color: var(--home-brand-red);
 }
 
-:global([data-home-route="true"]) > .page ~ :global(.site-footer) :global(.footer-links h3)::after {
+:global([data-home-route="true"]) > .page ~ :global(.site-footer) :global(.footer-links) h3::after {
   background: var(--home-brand-red);
+}
+
+@media (min-width: 40rem) {
+  :global([data-home-route="true"])
+    > .page
+    ~ :global(.site-footer)
+    :global(.footer-group-summary)::after,
+  :global([data-home-route="true"])
+    > .page
+    ~ :global(.site-footer)
+    :global(.footer-group[open])
+    :global(.footer-group-summary)::after {
+    background: var(--home-brand-red);
+  }
 }
 
 :global([data-home-route="true"])

@@ -1,14 +1,14 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getDocuments } from "@/features/site/server/documents";
+import { getBundledDocuments } from "@/features/site/server/documents";
 import { homeImageSlots, type HomeImages } from "../data/image-slots";
 import type { HomeLinkTargets } from "../data/link-targets";
 import { defaultHomePagePaths } from "../data/link-targets";
 import { getContentPageIndex } from "@/features/content/server/content-repository";
 import { publicPath } from "@/features/content/data/public-paths.mjs";
 
-async function localHomeImages() {
-  return (await getDocuments("homepage-image"))
+function localHomeImages() {
+  return getBundledDocuments("homepage-image")
     .filter((row) => !row.deletedAt)
     .map(({ id, data }) => ({
       slot: String(data.slot ?? id),
@@ -22,7 +22,11 @@ export async function getHomeImages(): Promise<HomeImages> {
   "use cache";
   cacheLife("hours");
   cacheTag("home-images");
-  const images = await localHomeImages();
+  return getBundledHomeImages();
+}
+
+export function getBundledHomeImages(): HomeImages {
+  const images = localHomeImages();
   return Object.fromEntries(
     images
       .filter((row) => row.image && homeImageSlots.some((slot) => slot.id === row.slot))
@@ -34,7 +38,7 @@ export async function getHomeLinkTargets(): Promise<HomeLinkTargets> {
   "use cache";
   cacheLife("hours");
   cacheTag("home-images");
-  const images = await localHomeImages();
+  const images = localHomeImages();
   if (!images.length) return {};
   const targets: HomeLinkTargets = Object.fromEntries(
     images

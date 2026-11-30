@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { SiteLoading } from "@/features/site/components/site-loading";
@@ -44,7 +45,7 @@ export function categoryListingRoute(categoryId: ProductCategorySlug) {
       if (!definition) return { title: "ไม่พบข้อมูล" };
       return {
         title: definition.title,
-        alternates: { canonical: `https://sunford-web.vercel.app${definition.href}` },
+        alternates: { canonical: getSiteUrl(definition.href) },
       };
     },
     Page(props: Props) {

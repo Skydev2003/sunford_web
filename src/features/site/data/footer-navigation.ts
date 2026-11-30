@@ -1,4 +1,5 @@
 import { sunford } from "@/features/home/data/brand";
+import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import { platformSpecBuilderPath } from "@/features/catalog/data/platform-spec-builder-path";
 import { siteMenuLink } from "./site-menu-labels";
 
@@ -8,7 +9,7 @@ export const footerNavigation = [
     links: [
       siteMenuLink("/products"),
       siteMenuLink("/scales"),
-      siteMenuLink("/indicators"),
+      siteMenuLink(platformIndicatorsPath),
       siteMenuLink("/platforms"),
       siteMenuLink("/pos"),
       siteMenuLink("/accessories"),

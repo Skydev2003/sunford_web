@@ -1,3 +1,4 @@
+import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import { guidebookBuyingGuideSlugs, guidebookChapterPath } from "./technical-manuals";
 
 export type BuyingGuide = {
@@ -63,7 +64,7 @@ const guideLayouts: BuyingGuide[] = [
     title: "ก่อนเลือกอินดิเคเตอร์",
     introduction:
       "เลือกหัวอ่านจากงานชั่ง แท่นชั่งที่จะนำมาใช้ร่วมกัน และข้อมูลที่ต้องส่งต่อไปยังระบบอื่น",
-    productHref: "/indicators",
+    productHref: platformIndicatorsPath,
     sections: [
       {
         id: "platforms",
@@ -90,7 +91,7 @@ const guideLayouts: BuyingGuide[] = [
           "เทียบฟังก์ชันชั่งน้ำหนักหรือนับจำนวน รูปแบบจอแสดงผล แหล่งจ่ายไฟ ระดับการป้องกันน้ำและฝุ่น และการเชื่อมต่อที่ต้องใช้กับแท่นชั่งของคุณ",
           "เปิดรายละเอียดรุ่นที่สนใจเพื่อดูข้อมูลจำเพาะ และใช้ปุ่มเพิ่มเพื่อเปรียบเทียบบนการ์ดสินค้าที่มีปุ่มนี้ ก่อนยืนยันความเข้ากันได้กับชุดแท่นชั่ง",
         ],
-        links: [{ label: "ดูอินดิเคเตอร์ทั้งหมด", href: "/indicators" }],
+        links: [{ label: "ดูอินดิเคเตอร์ทั้งหมด", href: platformIndicatorsPath }],
       },
     ],
   },
@@ -138,7 +139,7 @@ const guideLayouts: BuyingGuide[] = [
           "ตรวจรุ่นและข้อมูลโหลดเซลล์ พิกัด ความละเอียดที่ต้องใช้ และการเชื่อมต่อของหัวอ่าน โดยให้ผู้ติดตั้งยืนยันข้อกำหนดของชุดอุปกรณ์ก่อนประกอบ",
           "เลือกฟังก์ชันเพิ่มเติมจากงานที่ต้องทำ เช่น นับจำนวน แสดงผลระยะไกล หรือส่งข้อมูล พร้อมตรวจขั้นตอนการตั้งค่าและสอบเทียบของชุดที่เลือก",
         ],
-        links: [{ label: "ดูอินดิเคเตอร์แท่นชั่ง", href: "/indicators" }],
+        links: [{ label: "ดูอินดิเคเตอร์แท่นชั่ง", href: platformIndicatorsPath }],
       },
     ],
   },

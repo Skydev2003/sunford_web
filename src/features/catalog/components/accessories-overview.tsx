@@ -21,7 +21,7 @@ const topicImages: Readonly<Record<string, string>> = {
 
 export async function AccessoriesOverview({
   overviewFeature,
-}: { overviewFeature?: OverviewFeature } = {}) {
+}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
   const {
     products: catalogProducts,
     categories,

@@ -406,14 +406,11 @@ footer {
 .site-footer .footer-brand {
   margin-bottom: 24px;
 }
-.site-footer .footer-desktop {
-  display: none;
-}
-.site-footer .footer-mobile {
+.site-footer .footer-group {
   display: block;
   border-top: 1px solid #727985;
 }
-.site-footer .footer-mobile summary {
+.site-footer .footer-group-summary {
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -422,19 +419,20 @@ footer {
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.5;
   list-style: none;
 }
-.site-footer .footer-mobile summary::-webkit-details-marker {
+.site-footer .footer-group-summary::-webkit-details-marker {
   display: none;
 }
-.site-footer .footer-mobile summary::after {
+.site-footer .footer-group-summary::after {
   content: "+";
   font-size: 20px;
 }
-.site-footer .footer-mobile[open] summary::after {
+.site-footer .footer-group[open] .footer-group-summary::after {
   content: "−";
 }
-.site-footer .footer-mobile .footer-links {
+.site-footer .footer-group .footer-links {
   padding-bottom: 12px;
 }
 .site-footer .footer-links > a,
@@ -487,15 +485,34 @@ footer {
   .site-footer .footer-brand {
     margin-bottom: revert;
   }
-  .site-footer .footer-desktop {
-    display: revert;
+  .site-footer .footer-group {
+    border-top: 0;
   }
-  .site-footer .footer-mobile {
-    display: none;
-    border-top: revert;
+  .site-footer .footer-group::details-content {
+    display: block;
+    content-visibility: visible;
   }
-  .site-footer .footer-mobile[open] summary::after {
-    content: revert;
+  .site-footer .footer-group-summary {
+    min-height: 0;
+    display: block;
+    cursor: default;
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+  .site-footer .footer-group-summary::after,
+  .site-footer .footer-group[open] .footer-group-summary::after {
+    content: "";
+    display: block;
+    width: 25px;
+    height: 2px;
+    background: #f32e43;
+    margin-top: 10px;
+    font-size: 0;
+  }
+  .site-footer .footer-group .footer-links {
+    padding-bottom: 0;
   }
   .site-footer .footer-links > a {
     min-height: 36px;

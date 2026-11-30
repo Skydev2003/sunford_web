@@ -32,13 +32,7 @@ export async function SunfordStories() {
         {articles.map(({ title, path, cover, summary, text }) => {
           const date = storyCardDate(text);
           return (
-            <Link
-              href={path}
-              key={path}
-              className={storyStyles.card}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <Link href={path} key={path} className={storyStyles.card}>
               <div className={storyStyles.photo}>
                 <Image src={cover} alt="" fill sizes="(width < 48rem) 74vw, 320px" />
               </div>

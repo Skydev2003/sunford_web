@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { verifyCategoryOverview } from "./helpers/category-overview";
+import { getSiteOrigin, getSiteUrl } from "../../src/lib/site-url";
 
 const path = "/indicators";
 const listingPath = "/platforms/indicators";
@@ -17,48 +18,87 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("indicator bookmarks resolve to the shared category URL", async ({ page }) => {
-  for (const [alias, status] of [
-    ["/Indicator", 308],
-    ["/indicators", 307],
-  ] as const) {
+  for (const alias of ["/Indicator", "/indicators"] as const) {
     const response = await page.request.get(`${alias}?trace=keep`, { maxRedirects: 0 });
-    expect(response.status()).toBe(status);
+    expect(response.status()).toBe(308);
     const target = new URL(response.headers().location, response.url());
-    expect(`${target.pathname}${target.search}`).toBe(`${path}?trace=keep`);
+    expect(`${target.pathname}${target.search}`).toBe(`${listingPath}?trace=keep`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const menu = page.locator(".site-header").getByRole("link", {
+  await page
+    .locator(".site-header")
+    .getByRole("link", { name: "แท่นชั่ง", exact: true })
+    .press("ArrowDown");
+  const menu = page.locator('.site-header [data-nav-menu="/platforms"]').getByRole("link", {
     name: "อินดิเคเตอร์",
     exact: true,
   });
-  await expect(menu).toHaveAttribute("href", path);
+  await expect(menu).toHaveAttribute("href", listingPath);
   await menu.click();
-  await expect(page).toHaveURL(path);
+  await expect(page).toHaveURL(listingPath);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("อินดิเคเตอร์");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    "href",
-    `https://sunford-web.vercel.app${path}`,
-  );
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical).toHaveAttribute("href", getSiteUrl(listingPath));
   const lineup = page.locator('[data-overview-section="lineup"]');
   await expect(lineup.locator("#products-lineup > li > a").first()).toBeVisible();
   await expect(lineup.getByText("เลือกอินดิเคเตอร์ให้เข้ากับงานและแท่นชั่ง")).toHaveCount(0);
+
+  await page.goBack({ waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL("/");
+  await expect(canonical).toHaveAttribute("href", getSiteOrigin());
+
+  await page.goForward({ waitUntil: "domcontentloaded" });
+  await expect(page).toHaveURL(listingPath);
+  await expect(canonical).toHaveAttribute("href", getSiteUrl(listingPath));
+});
+
+test("the home category link opens the indicator page with one canonical", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const categories = page.getByRole("navigation", { name: "หมวดหมู่สินค้าหลัก" });
+  await categories.getByRole("link", { name: label, exact: true }).click();
+  await expect(page).toHaveURL(listingPath);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("อินดิเคเตอร์");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    getSiteUrl(listingPath),
+  );
 });
 
 for (const width of [390, 1440]) {
+  test(`the Footer links directly to the canonical indicator page at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const footer = page.locator("footer.site-footer");
+    const products = footer.locator("details").filter({ hasText: "ผลิตภัณฑ์ทั้งหมด" });
+    if (width === 390) await products.locator("summary").click();
+
+    const indicators = products.getByRole("link", { name: label, exact: true });
+    await expect(indicators).toHaveAttribute("href", listingPath);
+    await indicators.click();
+    await expect(page).toHaveURL(listingPath);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("อินดิเคเตอร์");
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      getSiteUrl(listingPath),
+    );
+  });
+
   test(`all five shortened category URLs preserve their catalog at ${width}px`, async ({
     page,
   }) => {
     test.slow();
     await page.setViewportSize({ width, height: 900 });
-    for (const [id, heading] of [
-      ["scales", "เครื่องชั่ง"],
-      ["indicators", "อินดิเคเตอร์แท่นชั่ง"],
-      ["platforms", "โครงสร้างแท่นชั่ง"],
-      ["pos", "ระบบ POS"],
-      ["accessories", "อุปกรณ์เสริม"],
-    ]) {
-      const target = `/${id}`;
+    for (const [id, target, heading, hasOverview] of [
+      ["scales", "/scales", "เครื่องชั่ง", true],
+      ["indicators", listingPath, "อินดิเคเตอร์", true],
+      ["platforms", "/platforms", "แท่นชั่ง", false],
+      ["pos", "/pos", "ระบบ POS", true],
+      ["accessories", "/accessories", "อุปกรณ์เสริม", true],
+    ] as const) {
       const response = await page.request.get(`/products/category/${id}?trace=keep`, {
         maxRedirects: 0,
       });
@@ -67,12 +107,17 @@ for (const width of [390, 1440]) {
       expect(`${redirected.pathname}${redirected.search}`).toBe(`${target}?trace=keep`);
       await page.goto(target);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-      await expect(page.locator(`[data-overview-category="${id}"]`)).toBeVisible();
-      await expect(page.locator('[data-overview-section="chapters"]')).toBeVisible();
-      await expect(page.locator("#products-lineup > li > a").first()).toBeVisible();
+      if (hasOverview) {
+        await expect(page.locator(`[data-overview-category="${id}"]`)).toBeVisible();
+        await expect(page.locator('[data-overview-section="chapters"]')).toBeVisible();
+        await expect(page.locator("#products-lineup > li > a").first()).toBeVisible();
+      } else {
+        await expect(page.locator(`main nav a[href="${listingPath}"]`)).toBeVisible();
+        await expect(page.locator('main nav a[href="/platforms/structures"]')).toBeVisible();
+      }
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
-        `https://sunford-web.vercel.app${target}`,
+        getSiteUrl(target),
       );
       await expect(page.locator("[data-products-header]:visible")).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -192,12 +237,14 @@ test("indicator cache navigation preserves a single active chrome and overlay ho
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(path);
-  await page
-    .locator("[data-products-nav]:visible")
-    .getByRole("link", { name: "ผลิตภัณฑ์ทั้งหมด", exact: true })
-    .click();
+  await page.locator('[data-products-nav]:visible a[href="/products"]').click();
   const directory = page.locator("[data-products-directory]");
-  await expect(directory.locator('#products-categories a[href^="/products/"]')).toHaveCount(5);
+  await expect(
+    directory.locator('#products-categories a[href="/platforms/indicators"]'),
+  ).toBeVisible();
+  await expect(
+    directory.locator('#products-categories a[href="/platforms/custom-spec"]'),
+  ).toBeVisible();
   await page.goto("/products?catalog=all");
   await expect(page.getByRole("dialog", { name: "ดูสินค้าทั้งหมด", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -206,15 +253,13 @@ test("indicator cache navigation preserves a single active chrome and overlay ho
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("อินดิเคเตอร์");
   for (const [target, heading] of [
-    ["เครื่องชั่ง", "เครื่องชั่ง"],
-    [label, label],
-    ["ระบบ POS", "ระบบ POS"],
-    [label, label],
+    ["/scales", "เครื่องชั่ง"],
+    [listingPath, "อินดิเคเตอร์"],
+    ["/pos", "ระบบ POS"],
+    [listingPath, "อินดิเคเตอร์"],
   ]) {
-    await page
-      .locator("[data-products-header]:visible")
-      .getByRole("link", { name: target, exact: true })
-      .click();
+    const navigation = target === listingPath ? "footer:visible" : "[data-products-header]:visible";
+    await page.locator(`${navigation} a[href="${target}"]`).click();
     await page.mouse.move(1400, 700);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
     await expect(page.locator("[data-products-header]:visible")).toHaveCount(1);

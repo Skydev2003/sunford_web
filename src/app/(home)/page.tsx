@@ -11,15 +11,19 @@ import { CategoryFeature } from "@/features/home/components/category-feature";
 import { BrandStory } from "@/features/home/components/sections";
 import { getHomeProducts } from "@/features/home/server/home-products";
 import { getHomeImages, getHomeLinkTargets } from "@/features/home/server/home-images";
-import { getSettings } from "@/features/site/server/documents";
-import { defaultHero, catalogDefaults } from "@/features/site/data/settings";
+import { getBundledSettings, getSettings } from "@/features/site/server/documents";
+import { defaultHero, defaultSite, catalogDefaults } from "@/features/site/data/settings";
 import { heroSlideData } from "@/features/home/data/hero-slides";
 import { companyIntro } from "@/features/home/data/brand";
+import {
+  buildHomeStructuredData,
+  serializeJsonLd,
+} from "@/features/home/data/home-structured-data";
 import { getClientProducts } from "@/features/catalog/server/client-products";
 import { getSiteUrl } from "@/lib/site-url";
 import styles from "@/features/home/components/home-page.module.css";
 
-// Temporarily hide the homepage catalogue while keeping /products available.
+// The homepage catalogue is hidden while /products remains available.
 const showHomepageCatalog = false;
 
 const homeTitle = "SUNFORD เครื่องชั่งดิจิทัลและโซลูชันการชั่ง";
@@ -62,11 +66,22 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function Home() {
-  const hero = await getSettings("hero", defaultHero);
+export default function Home() {
+  const hero = getBundledSettings("hero", defaultHero);
+  const site = getBundledSettings("site", defaultSite);
   const { slides, ...heroCopy } = hero;
+  const structuredData = buildHomeStructuredData({
+    description: homeDescription,
+    phone: site.phone,
+    email: site.email,
+    line: site.line,
+  });
   return (
     <main id="main-content" className={styles.page}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <Hero
         description={
           slides.some((slide) => slide.description) ? (
@@ -86,15 +101,30 @@ export default async function Home() {
       />
       <SectionTwoVideo />
       <Suspense fallback={null}>
-        <HomeProducts />
+        <HomeSpotlight />
       </Suspense>
+      {showHomepageCatalog ? (
+        <Suspense fallback={null}>
+          <HomeMotion>
+            <HomeCatalog />
+          </HomeMotion>
+        </Suspense>
+      ) : (
+        <HomeMotion>
+          <CategoryFeature />
+        </HomeMotion>
+      )}
       <Suspense fallback={null}>
         <HomeMotion>
           <BrandStory />
         </HomeMotion>
+      </Suspense>
+      <Suspense fallback={null}>
         <HomeMotion>
           <SunfordStories />
         </HomeMotion>
+      </Suspense>
+      <Suspense fallback={null}>
         <HomeMotion>
           <SunfordVideos />
         </HomeMotion>
@@ -109,34 +139,31 @@ async function HomeHeroDescription({ slides }: { slides: typeof defaultHero.slid
   return featured?.descriptionOverride || companyIntro.description;
 }
 
-async function HomeProducts() {
+async function HomeSpotlight() {
   const [products, images, targets] = await Promise.all([
     getHomeProducts(),
     getHomeImages(),
     getHomeLinkTargets(),
   ]);
   return (
-    <>
-      <HomeMotion>
-        <div className="homepage-lead">
-          <ProductSpotlight
-            products={products}
-            image={images.spotlight}
-            target={targets.spotlight}
-            leading
-          />
-        </div>
-      </HomeMotion>
-      <HomeMotion>
-        {showHomepageCatalog ? (
-          <ProductCatalog
-            products={await getClientProducts()}
-            copy={await getSettings("catalog", catalogDefaults)}
-          />
-        ) : (
-          <CategoryFeature products={products} images={images} />
-        )}
-      </HomeMotion>
-    </>
+    <HomeMotion>
+      <div className="homepage-lead">
+        <ProductSpotlight
+          products={products}
+          image={images.spotlight}
+          target={targets.spotlight}
+          leading
+        />
+      </div>
+    </HomeMotion>
+  );
+}
+
+async function HomeCatalog() {
+  return (
+    <ProductCatalog
+      products={await getClientProducts()}
+      copy={await getSettings("catalog", catalogDefaults)}
+    />
   );
 }

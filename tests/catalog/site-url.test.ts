@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getSiteOrigin, getSiteUrl } from "../../src/lib/site-url";
+import { getIndexableSiteOrigin, getSiteOrigin, getSiteUrl } from "../../src/lib/site-url";
 
 function withSiteUrl(value: string | undefined, run: () => void) {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
@@ -43,4 +43,35 @@ test("getSiteOrigin and getSiteUrl accept valid http and https origins and norma
     assert.equal(getSiteOrigin(), "http://127.0.0.1:3000");
     assert.equal(getSiteUrl("/scales"), "http://127.0.0.1:3000/scales");
   });
+});
+
+test("search indexing requires an explicit HTTPS company domain in production", () => {
+  const production = { NODE_ENV: "production", VERCEL_ENV: "production" };
+  const NEXT_PUBLIC_SITE_URL = "https://www.sunford.co.th/";
+  assert.equal(
+    getIndexableSiteOrigin({ ...production, NEXT_PUBLIC_SITE_URL }),
+    "https://www.sunford.co.th",
+  );
+  assert.equal(getIndexableSiteOrigin(production), undefined);
+  for (const url of [
+    "https://sunford-web.vercel.app",
+    "https://127.0.0.1",
+    "https://localhost",
+    "http://www.sunford.co.th",
+    "https://www.sunford.co.th:3000",
+  ]) {
+    assert.equal(getIndexableSiteOrigin({ ...production, NEXT_PUBLIC_SITE_URL: url }), undefined);
+  }
+  assert.equal(
+    getIndexableSiteOrigin({ ...production, VERCEL_ENV: "preview", NEXT_PUBLIC_SITE_URL }),
+    undefined,
+  );
+  assert.equal(
+    getIndexableSiteOrigin({ NODE_ENV: "development", NEXT_PUBLIC_SITE_URL }),
+    undefined,
+  );
+  assert.equal(
+    getIndexableSiteOrigin({ ...production, APP_ENV: "uat", NEXT_PUBLIC_SITE_URL }),
+    undefined,
+  );
 });

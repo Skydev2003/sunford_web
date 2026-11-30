@@ -65,7 +65,7 @@ export function SpotlightProductVideo({
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       aria-label={`วิดีโอสินค้า SUNFORD ${name}`}
       onError={() => setFailed(true)}
     />

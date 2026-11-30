@@ -1,6 +1,7 @@
 import { getSettings } from "@/features/site/server/documents";
 import { patchSection } from "@/features/site/server/section-tree";
 import Image from "next/image";
+import Link from "next/link";
 import { ShieldCheck, UsersRound, Settings2 } from "lucide-react";
 import { sunford } from "@/features/home/data/brand";
 import { BusinessSolutionsTemplate } from "./business-solutions";
@@ -78,9 +79,9 @@ export function BrandStoryTemplate() {
             </div>
           </div>
           <div className={storyStyles.actions}>
-            <a className={storyStyles.storyLink} href={sunford.about}>
+            <Link className={storyStyles.storyLink} href={sunford.about}>
               รู้จักเรื่องราวของ Sunford
-            </a>
+            </Link>
             <div className={storyStyles.signature}>
               <strong>SUNFORD</strong>
               <span>Precision you can trust.</span>
@@ -127,7 +128,7 @@ export function SupportSectionTemplate() {
       </div>
       <div className={supportStyles.grid}>
         {services.map(({ artworkX, title, description, href }) => (
-          <a href={href} key={title} className={supportStyles.card}>
+          <Link href={href} key={title} className={supportStyles.card}>
             <span className={supportStyles.artwork} aria-hidden="true">
               {/* Show only the illustration from the supplied reference, excluding its text and arrows. */}
               <Image
@@ -142,7 +143,7 @@ export function SupportSectionTemplate() {
             </span>
             <h3>{title}</h3>
             <p>{description}</p>
-          </a>
+          </Link>
         ))}
       </div>
     </section>

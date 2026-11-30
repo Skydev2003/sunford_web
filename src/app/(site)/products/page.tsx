@@ -16,8 +16,12 @@ import {
 } from "@/features/site/data/navigation";
 import { sunford } from "@/features/home/data/brand";
 import { catalogPageTitles } from "@/features/site/data/site-menu-labels";
+import { getSiteUrl } from "@/lib/site-url";
 import styles from "@/features/catalog/components/products-overview.module.css";
-export const metadata: Metadata = { title: catalogPageTitles["/products"] };
+export const metadata: Metadata = {
+  title: catalogPageTitles["/products"],
+  alternates: { canonical: getSiteUrl("/products") },
+};
 export default function ProductsPage() {
   return (
     <Suspense fallback={<SiteLoading />}>

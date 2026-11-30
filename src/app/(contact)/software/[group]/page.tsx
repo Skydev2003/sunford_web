@@ -4,6 +4,7 @@ import {
   softwareDownloadsDescription,
 } from "@/features/content/components/software-downloads-page";
 import { softwareDownloadTopics } from "@/features/content/data/software-downloads";
+import { getSiteUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ group: string }> };
 
@@ -19,7 +20,7 @@ async function getTopic({ params }: Props) {
 
 export async function generateMetadata(props: Props) {
   const { title, group } = await getTopic(props);
-  const canonical = `https://sunford-web.vercel.app/software/${group}`;
+  const canonical = getSiteUrl(`/software/${group}`);
   return {
     title,
     description: softwareDownloadsDescription,

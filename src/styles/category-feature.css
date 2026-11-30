@@ -140,10 +140,44 @@
 .category-feature-products {
   margin-top: 16px;
 }
+.category-feature-products:not(:has(.category-feature-belt)) .category-feature-belt-label {
+  display: none;
+}
+.category-feature-products:not(:has(.category-feature-belt)) .category-feature-belt-header {
+  margin-bottom: 0;
+}
+.category-feature-belt-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 8px;
+}
 .category-feature-belt-label {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 13px;
   font-weight: 500;
+}
+.category-feature-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.category-feature-destination {
+  color: #a1a1a6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.category-feature-destination.is-active,
+.category-feature-destination:hover {
+  color: #fff;
+}
+.category-feature-destination.is-active {
+  text-decoration: underline;
+  text-decoration-color: var(--home-brand-red);
+  text-underline-offset: 4px;
 }
 .category-feature-belt {
   padding-block: 4px;
@@ -183,6 +217,9 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.category-feature-product.is-duplicate {
+  cursor: pointer;
 }
 .category-feature-product:hover {
   transform: translateY(-4px);

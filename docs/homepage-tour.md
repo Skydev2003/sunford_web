@@ -6,7 +6,7 @@
 
 ## เริ่มที่ไฟล์ประกอบหน้า
 
-เปิด [src/app/(site)/page.tsx](<../src/app/(site)/page.tsx>) ไฟล์นี้กำหนดลำดับเนื้อหาหน้าแรก ส่วนใหญ่ใช้วิธีเรียกส่วนประกอบจากไฟล์อื่น
+เปิด [src/app/(home)/page.tsx](<../src/app/(home)/page.tsx>) ไฟล์นี้กำหนดลำดับเนื้อหาหน้าแรก หน้า `/` ใช้ `SiteFrame` ร่วมกับหน้าอื่นและมี route group ของตัวเองเพื่อให้ Hero แสดงได้ก่อนส่วนที่รอข้อมูล
 
 ```text
 Header                                      ← มาจาก layout
@@ -30,7 +30,7 @@ src/app/layout.tsx
   โหลดฟอนต์ + globals.css + ข้อมูลหมวดหมู่ร่วม
     → src/app/(site)/layout.tsx
       เรียก CatalogRouteFrame เพื่อประกอบ Header / เนื้อหาหน้า / Footer / overlays
-        → src/app/(site)/page.tsx
+        → src/app/(home)/page.tsx
           เรียกเนื้อหาหน้าแรกตามลำดับข้างบน
 ```
 
@@ -57,7 +57,7 @@ page.tsx
 - [hero.tsx](../src/features/home/components/hero.tsx) ใช้ [hero-scene.tsx](../src/features/home/components/hero-scene.tsx) แสดง Hero ทันทีเมื่อเปิดหน้าแรก
 - สไตล์ของฉากอยู่ใน [hero-scene.module.css](../src/features/home/components/hero-scene.module.css)
 - หัวเรื่องและคำบนปุ่ม “ปรึกษาผู้เชี่ยวชาญ” อยู่ใน `hero-scene.tsx` ปุ่มเปิด `/service?section=contact`
-- ฉากที่ใช้อยู่เป็น [sunford-web.mp4](../public/videos/sunford-web.mp4) และภาพรอก่อนวิดีโอ [sunford-poster.jpg](../public/videos/sunford-poster.jpg) path ถูกระบุใน `hero-scene.tsx`
+- Hero แสดงโปสเตอร์ตามขนาดจอก่อน แล้วเริ่มเล่น [sunford-web-mobile.mp4](../public/videos/sunford-web-mobile.mp4) บนมือถือ หรือ [sunford-web.mp4](../public/videos/sunford-web.mp4) บนจอใหญ่ ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหวจะเห็นโปสเตอร์ตลอด
 - คำอธิบายใช้ `featured.descriptionOverride` ที่หน้าแรกเตรียมจาก `heroSlideData` ถ้าไม่มีข้อความนี้จะใช้ `companyIntro.description` จาก [brand.ts](../src/features/home/data/brand.ts)
 - สีพื้นปุ่มใช้ `var(--red)` จาก [base.css](../src/styles/base.css) แต่สี hover, ขนาดและระยะบางค่ากำหนดเฉพาะใน CSS ของ Hero
 

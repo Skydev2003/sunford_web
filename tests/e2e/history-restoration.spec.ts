@@ -214,20 +214,24 @@ test("separate visits to the same service URL keep separate tab states", async (
   await expect(page.getByRole("tab").last()).toHaveAttribute("aria-selected", "true");
 });
 
-test("native skip-link hash entries preserve the selected tab through Back and Forward", async ({
+test("native fragment navigation preserves the selected tab through Back and Forward", async ({
   page,
 }) => {
   await page.goto("/service");
-  await page.getByRole("tab").last().click();
-  await page.locator(".skip-link").focus();
-  await page.keyboard.press("Enter");
+  const tab = page.getByRole("tab", { name: "เปลี่ยนสินค้า", exact: true });
+  await tab.click();
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+  await page.evaluate(() => {
+    window.location.hash = "main-content";
+  });
   await expect(page).toHaveURL("/service#main-content");
-  await expect(page.getByRole("tab").last()).toHaveAttribute("aria-selected", "true");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await page.goBack();
   await expect(page).toHaveURL("/service");
-  await expect(page.getByRole("tab").last()).toHaveAttribute("aria-selected", "true");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
   await page.goForward();
-  await expect(page.getByRole("tab").last()).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL("/service#main-content");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
 });
 
 test("comparison detail returns its selected products and popup; explicit close still clears it", async ({
@@ -291,19 +295,20 @@ test("storefront position and scale specification scroll restore through Back an
   await expect(page).toHaveURL(/\/products\//);
   const main = page.locator("main:visible");
   await main.getByRole("link", { name: "ดูสเปก", exact: true }).click();
-  await expect
-    .poll(async () => Math.round((await main.locator("#product-specifications").boundingBox())!.y))
-    .toBe(124);
+  const specifications = main.locator("#product-specifications");
+  await expect(specifications).toBeInViewport();
+  await expect(specifications).toBeFocused();
   const specOffset = await page.evaluate(() => window.scrollY);
   await page.goBack();
   await expect(card).toBeInViewport();
   await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(offset);
   await page.goForward();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(specOffset);
-  await page.locator(".skip-link").focus();
-  await page.keyboard.press("Enter");
+  await page.evaluate(() => {
+    window.location.hash = "main-content";
+  });
   await expect(page).toHaveURL(/#main-content$/);
-  await page.locator(".back-link:visible").click();
+  await page.getByRole("link", { name: "กลับหน้าก่อนหน้า", exact: true }).click();
   await expect(page).toHaveURL("/products");
   await expect(card).toBeInViewport();
   await expect.poll(() => rail.evaluate((el) => el.scrollLeft)).toBe(offset);

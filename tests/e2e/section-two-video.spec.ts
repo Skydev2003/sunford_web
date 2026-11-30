@@ -8,6 +8,13 @@ test("section two follows the full-screen Hero and keeps its YouTube preview res
   const section = page.locator('[data-home-section="2"]');
   await expect(page.locator('[data-home-section="1"] + [data-home-section="2"]')).toHaveCount(1);
   await expect(section.locator("iframe")).toHaveCount(0);
+  const poster = section.locator("button img");
+  const posterUrl = new URL((await poster.getAttribute("src"))!, page.url());
+  expect(posterUrl.pathname).toBe("/_next/image");
+  expect(posterUrl.searchParams.get("url")).toBe(
+    "https://i.ytimg.com/vi/UF7QJSq4Qw4/maxresdefault.jpg",
+  );
+  await expect(poster).toHaveAttribute("loading", "lazy");
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await section.scrollIntoViewIfNeeded();

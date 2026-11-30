@@ -3,11 +3,12 @@ import {
   softwareDownloadsTitle,
   softwareDownloadsDescription,
 } from "@/features/content/components/software-downloads-page";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata = {
   title: softwareDownloadsTitle,
   description: softwareDownloadsDescription,
-  alternates: { canonical: "https://sunford-web.vercel.app/software" },
+  alternates: { canonical: getSiteUrl("/software") },
 };
 
 export default function Page() {

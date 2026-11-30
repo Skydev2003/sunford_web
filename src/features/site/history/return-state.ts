@@ -218,15 +218,16 @@ export function useHistoryRestoration(root: React.RefObject<HTMLDivElement | nul
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       captured = false;
       const anchor = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
-      if (anchor?.hasAttribute("data-back-to-top")) {
-        event.preventDefault();
+      const backToTop = anchor?.hasAttribute("data-back-to-top");
+      if (backToTop || anchor?.hasAttribute("data-skip-link")) {
         const main = [...surface.querySelectorAll<HTMLElement>("#main-content")].find(visible);
-        if (main) {
-          if (!main.hasAttribute("tabindex")) main.tabIndex = -1;
-          main.focus({ preventScroll: true });
+        if (main && !main.hasAttribute("tabindex")) main.tabIndex = -1;
+        if (backToTop) {
+          event.preventDefault();
+          main?.focus({ preventScroll: true });
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          return;
         }
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-        return;
       }
       if (
         !anchor ||

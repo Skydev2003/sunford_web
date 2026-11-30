@@ -1,4 +1,5 @@
 import { productCategoryPath } from "../data/category-paths";
+import { platformIndicatorsPath } from "../data/catalog-overview-features";
 import { platformSpecBuilderPath } from "../data/platform-spec-builder-path";
 import Image from "next/image";
 import Link from "next/link";
@@ -82,7 +83,7 @@ export function ProductsIndexContent({
               <li key={id} className={styles.category}>
                 <CatalogNavigationLink
                   className={styles.categoryLink}
-                  href={productCategoryPath(id)}
+                  href={id === "indicators" ? platformIndicatorsPath : productCategoryPath(id)}
                 >
                   <div className={styles.categoryImage}>
                     <ProductImage

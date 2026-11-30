@@ -6,6 +6,8 @@ import Link from "next/link";
 import { companyIntro } from "../data/brand";
 import styles from "./hero-scene.module.css";
 
+const heroMobile = "(max-width: 767px)";
+
 export function HeroScene({
   description,
   showAnnouncement = false,
@@ -18,6 +20,7 @@ export function HeroScene({
   secondaryLabel?: string;
 }) {
   const root = useRef<HTMLElement>(null);
+  const poster = useRef<HTMLImageElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [allowed, setAllowed] = useState(false);
 
@@ -25,7 +28,10 @@ export function HeroScene({
     const element = video.current;
     if (!element) return;
     if (allowed) {
-      if (!element.hasAttribute("src")) element.src = "/videos/sunford-web.mp4";
+      if (!element.hasAttribute("src"))
+        element.src = matchMedia(heroMobile).matches
+          ? "/videos/sunford-web-mobile.mp4"
+          : "/videos/sunford-web.mp4";
       void element.play().catch(() => {});
     } else {
       element.pause();
@@ -38,16 +44,29 @@ export function HeroScene({
     const frame = scene.closest("[data-home-route]");
     let headerInner: HTMLElement | null | undefined;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const mobile = matchMedia(heroMobile).matches;
     let visible = false;
+    let posterReady = false;
+    let disposed = false;
+    let playbackTimer: number | undefined;
     scene.dataset.enhanced = "true";
-    const sync = () => setAllowed(visible && !document.hidden && !reduced.matches);
-    const measureHeader = () => {
-      if (!headerInner) return;
-      const bounds = headerInner.getBoundingClientRect();
-      const height = `${bounds.height}px`;
+    const sync = () => setAllowed(posterReady && visible && !document.hidden && !reduced.matches);
+    const preparePlayback = async () => {
+      await poster.current?.decode().catch(() => {});
+      if (disposed) return;
+      playbackTimer = window.setTimeout(
+        () => {
+          posterReady = true;
+          sync();
+        },
+        mobile ? 1250 : 250,
+      );
+    };
+    const resize = new ResizeObserver(([entry]) => {
+      const height = `${entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height}px`;
       if (scene.style.getPropertyValue("--hero-header-height") !== height)
         scene.style.setProperty("--hero-header-height", height);
-    };
+    });
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
@@ -56,27 +75,28 @@ export function HeroScene({
       { threshold: 0 },
     );
     observer.observe(scene);
-    const resize = new ResizeObserver(measureHeader);
     const connectHeader = () => {
       const header = frame?.querySelector(":scope > .site-header");
       headerInner = header?.querySelector<HTMLElement>(".header-inner");
       if (!headerInner) return;
       headerObserver.disconnect();
-      resize.observe(headerInner);
-      measureHeader();
+      resize.observe(headerInner, { box: "border-box" });
     };
     const headerObserver = new MutationObserver(connectHeader);
     if (frame) headerObserver.observe(frame, { childList: true });
     connectHeader();
-    window.addEventListener("resize", measureHeader);
+    if (document.readyState === "complete") void preparePlayback();
+    else window.addEventListener("load", preparePlayback, { once: true });
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", sync);
     sync();
     return () => {
+      disposed = true;
+      window.clearTimeout(playbackTimer);
       observer.disconnect();
       resize.disconnect();
       headerObserver.disconnect();
-      window.removeEventListener("resize", measureHeader);
+      window.removeEventListener("load", preparePlayback);
       document.removeEventListener("visibilitychange", sync);
       reduced.removeEventListener("change", sync);
       delete scene.dataset.enhanced;
@@ -107,6 +127,7 @@ export function HeroScene({
           sizes="max(100vw, 224.3dvh)"
         />
         <img
+          ref={poster}
           className={styles.poster}
           src="/videos/sunford-poster.jpg"
           alt="เครื่องชั่งดิจิทัล SUNFORD บนรถขายผักสด"

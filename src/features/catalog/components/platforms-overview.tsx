@@ -53,7 +53,7 @@ const topicImages: Readonly<Record<string, string>> = {
 
 export async function PlatformsOverview({
   overviewFeature,
-}: { overviewFeature?: OverviewFeature } = {}) {
+}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
   const {
     products: catalogProducts,
     categories,
@@ -121,30 +121,39 @@ export async function PlatformsOverview({
       overviewFeature={overviewFeature}
       primaryLineupId={platformCatalogSections.structures}
       listingHref={platformStructuresPath}
-      listingFilters={
-        <nav className={styles.sectionInner} aria-label="รูปแบบโครงสร้างแท่นชั่ง">
-          <ul className={styles.structureChoices} role="list">
-            {platformStructureTypes.map(({ id, label, description }) => (
-              <li key={id}>
-                <Link
-                  className={styles.filterChoice}
-                  href={`${platformStructuresPath}?type=${id}`}
-                  scroll={false}
-                  aria-current={overviewFeature?.id === id ? "true" : undefined}
-                >
-                  <strong>{label}</strong>
-                  <span>{description}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      }
+      listingFilters={<StructureListingFilters feature={overviewFeature} />}
       navigation={resolveNavigationItems(navigation.items)}
       readySubcategoryHrefs={readySubcategoryHrefs}
       stories={stories}
       services={services}
       accordion={stories}
     />
+  );
+}
+
+async function StructureListingFilters({
+  feature,
+}: {
+  feature?: Promise<OverviewFeature | undefined>;
+}) {
+  const overviewFeature = await feature;
+  return (
+    <nav className={styles.sectionInner} aria-label="รูปแบบโครงสร้างแท่นชั่ง">
+      <ul className={styles.structureChoices} role="list">
+        {platformStructureTypes.map(({ id, label, description }) => (
+          <li key={id}>
+            <Link
+              className={styles.filterChoice}
+              href={`${platformStructuresPath}?type=${id}`}
+              scroll={false}
+              aria-current={overviewFeature?.id === id ? "true" : undefined}
+            >
+              <strong>{label}</strong>
+              <span>{description}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

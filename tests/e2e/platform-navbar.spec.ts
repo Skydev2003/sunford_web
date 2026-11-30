@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { getSiteUrl } from "../../src/lib/site-url";
 
 const builder = "/platforms/custom-spec";
 const indicatorFeatures = [
@@ -147,5 +148,5 @@ test("previous builder URLs send a permanent redirect straight to the new URL", 
   }
   const current = await request.get(builder, { maxRedirects: 0 });
   expect(current.status()).toBe(200);
-  expect(await current.text()).toContain(`https://sunford-web.vercel.app${builder}`);
+  expect(await current.text()).toContain(getSiteUrl(builder));
 });

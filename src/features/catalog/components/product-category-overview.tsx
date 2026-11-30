@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
-import { Suspense } from "react";
-import { SiteLoading } from "@/features/site/components/site-loading";
+import { getSiteUrl } from "@/lib/site-url";
 import { catalogPageTitle } from "@/features/site/data/site-menu-labels";
 import { productCategoryPath, type ProductCategorySlug } from "../data/category-paths";
 import { productCategoryDefinitions } from "../data/mock-categories";
@@ -33,7 +31,7 @@ export function productCategoryMetadata(
       productCategoryPath(categoryId),
       productCategoryDefinitions.find(({ id }) => id === categoryId)!.label,
     );
-  const canonical = `https://sunford-web.vercel.app${path}`;
+  const canonical = getSiteUrl(path);
   const description =
     descriptionOverride ??
     (categoryId === "indicators"
@@ -54,45 +52,14 @@ export function ProductCategoryOverview({
   categoryId: ProductCategorySlug;
   searchParams?: OverviewRequest;
 }) {
-  return (
-    <Suspense fallback={<SiteLoading />}>
-      <OverviewFromUrl categoryId={categoryId} searchParams={searchParams} />
-    </Suspense>
-  );
+  const Overview = categoryOverviews[categoryId];
+  const overviewFeature = searchParams && readOverviewFeature(categoryId, searchParams);
+  return <Overview overviewFeature={overviewFeature} />;
 }
 
-async function OverviewFromUrl({
-  categoryId,
-  searchParams,
-}: {
-  categoryId: ProductCategorySlug;
-  searchParams?: OverviewRequest;
-}) {
+async function readOverviewFeature(categoryId: ProductCategorySlug, searchParams: OverviewRequest) {
   const { feature, type, group } = (await searchParams) ?? {};
   const selection = categoryId === "platforms" ? type : feature;
-  return (
-    <CachedCategoryOverview
-      categoryId={categoryId}
-      feature={typeof selection === "string" ? selection : undefined}
-      group={typeof group === "string" ? group : undefined}
-    />
-  );
-}
-
-async function CachedCategoryOverview({
-  categoryId,
-  feature,
-  group,
-}: {
-  categoryId: ProductCategorySlug;
-  feature?: string;
-  group?: string;
-}) {
-  "use cache";
-  cacheLife({ stale: 30, revalidate: 60, expire: 300 });
-  const Overview = categoryOverviews[categoryId];
-  const overviewFeature = feature
-    ? await getOverviewFeature(categoryId, feature, group)
-    : undefined;
-  return <Overview overviewFeature={overviewFeature} />;
+  if (typeof selection === "string" && selection)
+    return getOverviewFeature(categoryId, selection, typeof group === "string" ? group : undefined);
 }

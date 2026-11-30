@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
 import { load } from "cheerio";
 import Link from "next/link";
 import SourceContentPage, {
@@ -86,7 +87,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description:
       "นโยบายการรับประกันเครื่องชั่งดิจิตอล SUNFORD ระยะเวลาและสิทธิประโยชน์ การลงทะเบียน การส่งสินค้าเข้ารับบริการ และข้อยกเว้น",
-    alternates: { canonical: `https://sunford-web.vercel.app${sunford.warrantyPolicy}` },
+    alternates: { canonical: getSiteUrl(sunford.warrantyPolicy) },
   };
 }
 

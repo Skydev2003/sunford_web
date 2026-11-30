@@ -43,6 +43,7 @@
 
 ## System & Code Integrity
 
+- ทุกครั้งที่ทำหรือตรวจ SEO ให้ตรวจสอบและอ้างอิงเฉพาะแหล่งข้อมูลทางการของ Google เช่น [Google Search Central](https://developers.google.com/search/docs) พร้อมลิงก์ไปยังหน้าที่รองรับข้อสรุปโดยตรง ระบุให้ชัดว่าข้อใดเป็นแนวทางของ Google และข้อใดเป็นผลตรวจจากโค้ดหรือการทดสอบของโปรเจกต์
 - พัฒนาตามมาตรฐานเว็บของ Google (Google Web Standards & Search Essentials) โดยใช้ Semantic HTML (`<main>`, `<header>`, `<nav>`, `<section>`, `<article>`, `<footer>`) และลำดับหัวข้อ (`<h1>`–`<h6>`) ที่สะท้อนโครงสร้างเนื้อหาจริง เพื่อให้ทั้ง Googlebot และเทคโนโลยีช่วยเหลือ (Accessibility / ARIA) ประมวลผลหน้าเว็บได้อย่างแม่นยำ
 - รองรับ Crawlability และ Indexability ตามแนวทาง SEO ของ Google โดยใช้ลิงก์ `<a href="...">` หรือ Next.js `<Link>` ที่มี URL จริงสำหรับการนำทางทั้งหมด กำหนด Metadata (`title`, `description`, Canonical URL, Open Graph) และ Structured Data (JSON-LD) ให้ตรงกับเนื้อหาที่เรนเดอร์จากฝั่งเซิร์ฟเวอร์ (SSR)
 - ป้องกันปัญหา Layout Shift (CLS) และการพังทลายของโครงสร้างหน้าเว็บ โดยกำหนดมิติ (`width`/`height` หรือ `aspect-ratio`) ของสื่อและพื้นที่รอข้อมูลเสมอ เมื่อแตะไฟล์ส่วนกลาง (`src/components/layout/`, `src/components/ui/`, `src/app/layout.tsx`, `src/app/(site)/layout.tsx`, `src/app/globals.css`, `src/styles/`) ให้ตรวจสอบหน้าและเส้นทางที่ใช้ร่วมกันทั้งหมด

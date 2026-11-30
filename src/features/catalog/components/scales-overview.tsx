@@ -21,12 +21,12 @@ const modelPhotos: Readonly<Record<string, string>> = {
 const topicImages: Readonly<Record<string, string>> = {
   capacity: "/images/products/scale-showcase/g106131-front-4k.webp",
   resolution: "/images/products/scale-showcase/g106643-front-4k.webp",
-  compare: "/images/category-chapters/scales/retail.webp",
+  compare: "/images/category-chapters/scales/price.webp",
 };
 
 export async function ScalesOverview({
   overviewFeature,
-}: { overviewFeature?: OverviewFeature } = {}) {
+}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
   const {
     products: catalogProducts,
     categories,

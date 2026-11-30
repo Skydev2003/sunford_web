@@ -10,6 +10,7 @@ import {
   sectionPageRedirects,
 } from "./src/features/site/data/main-page-paths";
 import importedProductImageAliases from "./src/features/content/data/imported-product-image-aliases.json";
+import { getIndexableSiteOrigin } from "./src/lib/site-url";
 
 const lanOrigins = lanUatAddresses(networkInterfaces()).flatMap((address) => [
   address,
@@ -17,6 +18,19 @@ const lanOrigins = lanUatAddresses(networkInterfaces()).flatMap((address) => [
 ]);
 
 const nextConfig: NextConfig = {
+  async headers() {
+    const indexableOrigin = getIndexableSiteOrigin();
+    const hostname = indexableOrigin && new URL(indexableOrigin).hostname;
+    return [
+      {
+        source: "/:path*",
+        ...(hostname && {
+          missing: [{ type: "host" as const, value: hostname.replaceAll(".", "\\.") }],
+        }),
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       ...mainPageRedirects.map((redirect) => ({
@@ -73,16 +87,19 @@ const nextConfig: NextConfig = {
       { pathname: "/images/warehouse-cache/**" },
       { pathname: "/api/products/*/image" },
     ],
-    remotePatterns: process.env.SUPABASE_URL
-      ? [
-          {
-            protocol: "https",
-            hostname: new URL(process.env.SUPABASE_URL).hostname,
-            pathname: "/storage/v1/object/public/product-images/**",
-            search: "",
-          },
-        ]
-      : [],
+    remotePatterns: [
+      new URL("https://i.ytimg.com/vi/UF7QJSq4Qw4/maxresdefault.jpg"),
+      ...(process.env.SUPABASE_URL
+        ? [
+            {
+              protocol: "https" as const,
+              hostname: new URL(process.env.SUPABASE_URL).hostname,
+              pathname: "/storage/v1/object/public/product-images/**",
+              search: "",
+            },
+          ]
+        : []),
+    ],
   },
   cacheComponents: true,
   partialPrefetching: true,

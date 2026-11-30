@@ -37,7 +37,7 @@ const topicImages: Readonly<Record<string, string>> = {
 
 export async function IndicatorsOverview({
   overviewFeature,
-}: { overviewFeature?: OverviewFeature } = {}) {
+}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
   const {
     products: catalogProducts,
     categories,
@@ -103,34 +103,43 @@ export async function IndicatorsOverview({
       overviewFeature={overviewFeature}
       primaryLineupId={platformCatalogSections.indicators}
       listingHref={platformIndicatorsPath}
-      listingFilters={
-        <nav className={styles.lineupFilters} aria-label="คุณสมบัติอินดิเคเตอร์">
-          <SegmentedFilter value={overviewFeature?.id ?? "all"}>
-            <Link
-              href={platformIndicatorsPath}
-              scroll={false}
-              aria-current={overviewFeature ? undefined : "true"}
-            >
-              ทุกผลิตภัณฑ์
-            </Link>
-            {indicatorOverviewFeatures.map(([id, label]) => (
-              <Link
-                key={id}
-                href={`${platformIndicatorsPath}?feature=${id}`}
-                scroll={false}
-                aria-current={overviewFeature?.id === id ? "true" : undefined}
-              >
-                {label}
-              </Link>
-            ))}
-          </SegmentedFilter>
-        </nav>
-      }
+      listingFilters={<IndicatorListingFilters feature={overviewFeature} />}
       navigation={resolveNavigationItems(navigation.items)}
       readySubcategoryHrefs={readySubcategoryHrefs}
       stories={stories}
       services={services}
       accordion={stories}
     />
+  );
+}
+
+async function IndicatorListingFilters({
+  feature,
+}: {
+  feature?: Promise<OverviewFeature | undefined>;
+}) {
+  const overviewFeature = await feature;
+  return (
+    <nav className={styles.lineupFilters} aria-label="คุณสมบัติอินดิเคเตอร์">
+      <SegmentedFilter value={overviewFeature?.id ?? "all"}>
+        <Link
+          href={platformIndicatorsPath}
+          scroll={false}
+          aria-current={overviewFeature ? undefined : "true"}
+        >
+          ทุกผลิตภัณฑ์
+        </Link>
+        {indicatorOverviewFeatures.map(([id, label]) => (
+          <Link
+            key={id}
+            href={`${platformIndicatorsPath}?feature=${id}`}
+            scroll={false}
+            aria-current={overviewFeature?.id === id ? "true" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </SegmentedFilter>
+    </nav>
   );
 }

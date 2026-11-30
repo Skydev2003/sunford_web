@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { load } from "cheerio";
 import type { Product } from "../../src/features/catalog/types";
+import { getSiteUrl } from "../../src/lib/site-url";
 
 test("products without a published category use the Shop breadcrumb and Navbar link", async ({
   request,
@@ -36,7 +37,7 @@ test("model SEO, breadcrumb and active Navbar category are in the server HTML", 
   const response = await request.get("/products/wps10ks");
   expect(response.status()).toBe(200);
   const $ = load(await response.text());
-  const canonical = "https://sunford-web.vercel.app/products/wps10ks";
+  const canonical = getSiteUrl("/products/wps10ks");
   expect($("link[rel=canonical]").attr("href")).toBe(canonical);
   expect($('meta[property="og:url"]').attr("content")).toBe(canonical);
   expect($("main[data-primary-category=scales] h1").text()).toBe("WPS10KS");

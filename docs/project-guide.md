@@ -60,14 +60,14 @@
 
 | สิ่งที่สนใจ                | ไฟล์เริ่มต้น                                                                            | ตามไปดูอะไรต่อ                                                                                                                                                                    |
 | -------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ลำดับส่วนต่าง ๆ ของหน้าแรก | [หน้าแรก](<../src/app/(site)/page.tsx>)                                                 | imports ด้านบน เช่น Hero, CategoryFeature และส่วนเรื่องราว                                                                                                                        |
+| ลำดับส่วนต่าง ๆ ของหน้าแรก | [หน้าแรก](<../src/app/(home)/page.tsx>)                                                 | imports ด้านบน เช่น Hero, CategoryFeature และส่วนเรื่องราว                                                                                                                        |
 | Hero ตอนเปิดเว็บ           | [hero.tsx](../src/features/home/components/hero.tsx)                                    | [hero-scene.tsx](../src/features/home/components/hero-scene.tsx) และ [CSS ของฉาก](../src/features/home/components/hero-scene.module.css)                                          |
 | เมนูด้านบน                 | [site-navigation.tsx](../src/features/site/components/site-navigation.tsx)              | หน้าแรกใช้ [header.tsx](../src/components/layout/header.tsx); หน้าอื่นใช้ [primary-navigation.tsx](../src/components/layout/primary-navigation.tsx)                               |
 | รายการใน Navbar            | [primary-navigation.ts](../src/features/site/data/primary-navigation.ts)                | ตรวจ readiness, href และตัวอ่านค่าตั้งใน `features/site/`                                                                                                                         |
 | Footer                     | [footer.tsx](../src/components/layout/footer.tsx)                                       | [footer.css](../src/styles/footer.css) และ [footer-navigation.ts](../src/features/site/data/footer-navigation.ts)                                                                 |
 | หน้ารวมสินค้า `/products`  | [products/page.tsx](<../src/app/(site)/products/page.tsx>)                              | [products-overview.tsx](../src/features/catalog/components/products-overview.tsx) และ [products-index-content.tsx](../src/features/catalog/components/products-index-content.tsx) |
 | การ์ดในรายการหมวดสินค้า    | [catalog-product-card.tsx](../src/features/catalog/components/catalog-product-card.tsx) | [product-browser.module.css](../src/features/catalog/components/product-browser.module.css)                                                                                       |
-| รายละเอียดสินค้าหนึ่งรุ่น  | [products/[slug]/page.tsx](<../src/app/(site)/products/[slug]/page.tsx>)                | ตัวอ่านสินค้า สรุปสเปก และ CSS ที่หน้านี้ใช้                                                                                                                                      |
+| รายละเอียดสินค้าหนึ่งรุ่น  | [products/[slug]/page.tsx](<../src/app/(catalog)/products/[slug]/page.tsx>)             | ตัวอ่านสินค้า สรุปสเปก และ CSS ที่หน้านี้ใช้                                                                                                                                      |
 | ติดต่อเรา                  | [contact-page.tsx](../src/features/content/components/contact-page.tsx)                 | [contact-page.module.css](../src/features/content/components/contact-page.module.css)                                                                                             |
 | บริการหลังการขาย           | [after-sales-page.tsx](../src/features/content/components/after-sales-page.tsx)         | [ข้อมูลบริการ](../src/features/content/data/after-sales.ts) และ CSS ชื่อเดียวกัน                                                                                                  |
 | Solutions                  | [solutions-page.tsx](../src/features/content/components/solutions-page.tsx)             | [solutions-overview.tsx](../src/features/content/components/solutions-overview.tsx) สำหรับหน้ารวม                                                                                 |
@@ -83,7 +83,7 @@
 ## 4. ตัวอย่างการตามไฟล์หนึ่งชิ้น
 
 ```text
-หน้าแรก: src/app/(site)/page.tsx
+หน้าแรก: src/app/(home)/page.tsx
   → Hero: src/features/home/components/hero.tsx
     → ฉาก: src/features/home/components/hero-scene.tsx
       → หน้าตา: hero-scene.module.css ในโฟลเดอร์เดียวกัน

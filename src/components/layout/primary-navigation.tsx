@@ -21,6 +21,7 @@ import { ShopIcon } from "./shop-icon";
 import { useHeaderSurface } from "./use-header-surface";
 import { getHeaderNavigationItems } from "@/features/site/data/primary-navigation";
 import { catalogSubmenuDestination } from "@/features/catalog/data/catalog-submenu-destinations";
+import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import type { NavbarListingFeatures } from "@/features/catalog/data/navbar-listing-features";
 import type { NavigationGroup, NavigationItem, SiteSettings } from "@/features/site/types";
 import { useCatalogStore } from "@/stores/catalog-store";
@@ -357,8 +358,10 @@ export function PrimaryNavigation({
     }
     const destination = catalogSubmenuDestination(href);
     const external = /^https?:\/\//i.test(destination);
+    // A document navigation keeps the cached home canonical out of the destination head.
+    const NavigationLink = homePage && destination === platformIndicatorsPath ? "a" : Link;
     return (
-      <Link
+      <NavigationLink
         key={`${href}:${label}`}
         href={destination}
         target={external ? "_blank" : undefined}
@@ -368,7 +371,7 @@ export function PrimaryNavigation({
       >
         <span>{label}</span>
         {description}
-      </Link>
+      </NavigationLink>
     );
   };
   const renderGroupLinks = (items: NavigationItem["links"]) =>

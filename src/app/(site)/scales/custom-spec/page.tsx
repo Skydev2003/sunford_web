@@ -7,11 +7,12 @@ import { scaleSpecBuilderPath } from "@/features/catalog/data/scale-spec-builder
 import { getProducts } from "@/features/catalog/server/product-repository";
 import { SiteLoading } from "@/features/site/components/site-loading";
 import { catalogPageTitles } from "@/features/site/data/site-menu-labels";
+import { getSiteUrl } from "@/lib/site-url";
 
 export function generateMetadata(): Metadata {
   const title = "จัดสเปคเครื่องชั่งและอุปกรณ์เสริม";
   const description = "เลือกรุ่นเครื่องชั่งและอุปกรณ์เสริม SUNFORD เพื่อเตรียมใบเสนอราคา";
-  const canonical = `https://sunford-web.vercel.app${scaleSpecBuilderPath}`;
+  const canonical = getSiteUrl(scaleSpecBuilderPath);
   return {
     title,
     description,
