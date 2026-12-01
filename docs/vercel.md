@@ -30,7 +30,7 @@
 
 Sitemap สินค้าใช้ slug แบบ lowercase kebab-case ของแค็ตตาล็อกที่ใช้เปิดหน้ารายละเอียด URL สินค้าเดิมที่ยังใช้ชื่อภาษาไทยเปิดดูได้และส่ง `noindex` จนกว่าจะมี URL หลักตามชื่อรุ่นที่ตรวจสอบแล้ว
 
-`/sitemap.xml` ประกาศเฉพาะ URL หลักด้วย `<url><loc>…</loc></url>` และเพิ่มหน้าหมวดย่อยเมื่อมีสินค้าที่เผยแพร่ ส่วน `/robots.txt` ใช้ origin เดียวกันและระบุ `Disallow: /api/` กับ `Disallow: /warehouse-products-test` สำหรับการควบคุมการ crawl
+`/sitemap.xml` ประกาศเฉพาะ URL หลักด้วย `<url><loc>…</loc></url>` และเพิ่มหน้าหมวดย่อยเมื่อมีสินค้าที่เผยแพร่ ส่วน `/robots.txt` ใช้ origin เดียวกันและระบุ `Disallow: /api/` กับ `Disallow: /warehouse-products-test` โดยเปิดข้อยกเว้นเฉพาะ URL รูปสินค้าสาธารณะใต้ `/api/products/*/image` รวม URL ที่มี `?v=`
 
 ก่อน cutover เปิด `https://sunford-web.vercel.app/sitemap.xml` เพื่อตรวจ XML ได้จาก Production deployment ของโปรเจกต์ โดยเว้น `NEXT_PUBLIC_SITE_URL` และเปิดใช้ System Environment Variables การทดสอบนี้คง `X-Robots-Tag: noindex` ส่วน `robots.txt` จะประกาศ Sitemap เมื่อกำหนดโดเมนที่เปิด index แล้ว
 

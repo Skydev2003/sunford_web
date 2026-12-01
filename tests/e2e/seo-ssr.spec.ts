@@ -75,6 +75,21 @@ test("an existing Thai product URL still opens but stays out of search indexing"
   expect($("main h1").text()).toBe("ชุดสายไฟ");
 });
 
+test("robots permits public product images within the blocked API routes", async ({ request }) => {
+  const response = await request.get("/robots.txt");
+  expect(response.status()).toBe(200);
+  const lines = (await response.text()).trim().split(/\r?\n/);
+  expect(lines.filter((line) => /^User-agent:/i.test(line))).toEqual(["User-Agent: *"]);
+  expect(lines).toEqual(
+    expect.arrayContaining([
+      "Allow: /api/products/*/image$",
+      "Allow: /api/products/*/image?v=",
+      "Disallow: /api/",
+      "Disallow: /warehouse-products-test",
+    ]),
+  );
+});
+
 test("the sitemap only advertises product model paths on the indexable origin", async ({
   request,
 }) => {
