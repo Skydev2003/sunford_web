@@ -1,35 +1,48 @@
-"use client";
-import { useReturnState } from "@/features/site/history/return-state";
-import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
-import { Modal } from "@/components/ui/modal";
 import { ProductImage } from "@/components/ui/product-image";
 import { DragScroll } from "@/components/ui/drag-scroll";
 import { FocusDragScroll } from "@/components/ui/focus-drag-scroll";
+import type { VideoGalleryPlayer } from "./video-gallery-player";
 import focusStyles from "./video-focus.module.css";
 
 export function VideoGallery({
   videos,
   title = "วิดีโอ Sunford",
   focusCarousel = false,
-  openInYoutube = false,
+  player: Player,
 }: {
   videos: { id: string; image: string; title?: string }[];
   title?: string;
   focusCarousel?: boolean;
-  openInYoutube?: boolean;
+  player?: typeof VideoGalleryPlayer;
 }) {
-  const [active, setActive] = useReturnState<string | null>(`video-gallery.${title}`, null);
-  const [playRequested, setPlayRequested] = useState(false);
-  useEffect(
-    () => () => {
-      setPlayRequested(false);
-    },
-    [],
-  );
   if (!videos.length) return null;
+  const openInYoutube = !Player;
   const Track = focusCarousel ? FocusDragScroll : DragScroll;
-  const Card = openInYoutube ? "a" : "button";
+  const cardClassName = `video-card ${focusCarousel ? focusStyles.card : ""}`;
+  const trackClassName = `video-track ${focusCarousel ? focusStyles.track : ""}`;
+  const cards = videos.map((video, index) => {
+    const numberedTitle = `${title} ${index + 1}`;
+    return {
+      id: video.id,
+      label: openInYoutube
+        ? `เปิด ${video.title ?? numberedTitle} บน YouTube (แท็บใหม่)`
+        : `เล่น${numberedTitle}`,
+      preview: (
+        <>
+          <ProductImage
+            src={video.image}
+            alt={openInYoutube && video.title ? video.title : numberedTitle}
+            fill
+            sizes="(width < 48rem) 85vw, 400px"
+          />
+          <span className="video-play">
+            <Play size={20} fill="currentColor" />
+          </span>
+        </>
+      ),
+    };
+  });
   return (
     <section
       className={`video-gallery ${focusCarousel ? focusStyles.section : "container"}`}
@@ -41,54 +54,29 @@ export function VideoGallery({
           <h2>{title}</h2>
         </div>
       </div>
-      <Track className={`video-track ${focusCarousel ? focusStyles.track : ""}`} label={title}>
-        {videos.map((video, index) => (
-          <Card
-            className={`video-card ${focusCarousel ? focusStyles.card : ""}`}
-            key={video.id}
-            {...(openInYoutube
-              ? {
-                  href: `https://www.youtube.com/watch?v=${video.id}`,
-                  target: "_blank",
-                  rel: "noopener noreferrer",
-                }
-              : {
-                  type: "button" as const,
-                  onClick: () => {
-                    setPlayRequested(true);
-                    setActive(video.id);
-                  },
-                })}
-            aria-label={
-              openInYoutube
-                ? `เปิด ${video.title ?? `${title} ${index + 1}`} บน YouTube (แท็บใหม่)`
-                : `เล่น${title} ${index + 1}`
-            }
-          >
-            <ProductImage
-              src={video.image}
-              alt={openInYoutube && video.title ? video.title : `${title} ${index + 1}`}
-              fill
-              sizes="(width < 48rem) 85vw, 400px"
-            />
-            <span className="video-play">
-              <Play size={20} fill="currentColor" />
-            </span>
-          </Card>
-        ))}
-      </Track>
-      {!openInYoutube && (
-        <Modal open={active !== null} onClose={() => setActive(null)} title={title} wide>
-          {active && (
-            <iframe
-              className="video-player"
-              src={`https://www.youtube-nocookie.com/embed/${active}?autoplay=${playRequested ? 1 : 0}`}
-              title={title}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-            />
-          )}
-        </Modal>
+      {Player ? (
+        <Player
+          cards={cards}
+          title={title}
+          focusCarousel={focusCarousel}
+          cardClassName={cardClassName}
+          trackClassName={trackClassName}
+        />
+      ) : (
+        <Track className={trackClassName} label={title}>
+          {cards.map(({ id, label, preview }) => (
+            <a
+              className={cardClassName}
+              key={id}
+              href={`https://www.youtube.com/watch?v=${id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+            >
+              {preview}
+            </a>
+          ))}
+        </Track>
       )}
     </section>
   );

@@ -13,6 +13,7 @@ import { getClientProducts } from "@/features/catalog/server/client-products";
 import { ContentDirectory } from "@/features/content/components/content-directory";
 import { ProductImage } from "@/components/ui/product-image";
 import { VideoGallery } from "@/features/content/components/video-gallery";
+import { VideoGalleryPlayer } from "@/features/content/components/video-gallery-player";
 import { legacySoftwareCatalogPath, sunford } from "@/features/home/data/brand";
 import { ContactChannels } from "@/features/content/components/contact-page";
 import { legacyContactPath } from "@/features/content/data/contact-route";
@@ -120,7 +121,17 @@ export async function generateMetadata({
   return {
     title: section?.title ?? page?.title ?? "ไม่พบข้อมูล",
     description: page?.text.replace(/\s+/g, " ").slice(0, 160),
-    ...(page && { alternates: { canonical: getSiteUrl(sectionPagePath(page.path)) } }),
+    ...(page && {
+      alternates: {
+        canonical: getSiteUrl(
+          sectionPagePath(
+            pathname.toLowerCase() === "/support/technical-assistance"
+              ? pathname.toLowerCase()
+              : page.path,
+          ),
+        ),
+      },
+    }),
   };
 }
 export default async function SourceContentPage({
@@ -370,7 +381,9 @@ export default async function SourceContentPage({
             </Link>
           </div>
         ))}
-      {page.videos?.length ? <VideoGallery videos={page.videos} /> : null}
+      {page.videos?.length ? (
+        <VideoGallery videos={page.videos} player={VideoGalleryPlayer} />
+      ) : null}
       {linkedPages.length > 0 && (
         <section className="container source-related">
           <div className="section-heading">

@@ -61,12 +61,5 @@ export async function SunfordStories() {
 
 export async function SunfordVideos() {
   const copy = await getSettings("stories", storiesDefaults);
-  return (
-    <VideoGallery
-      videos={homepageYoutubeVideos}
-      title={copy.videoTitle}
-      focusCarousel
-      openInYoutube
-    />
-  );
+  return <VideoGallery videos={homepageYoutubeVideos} title={copy.videoTitle} focusCarousel />;
 }

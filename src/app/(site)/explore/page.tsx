@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { ContentDirectory } from "@/features/content/components/content-directory";
 import { getContentPages } from "@/features/content/server/content-repository";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const metadata: Metadata = { title: "สำรวจ Sunford" };
+export const metadata: Metadata = {
+  title: "สำรวจ Sunford",
+  alternates: { canonical: getSiteUrl("/explore") },
+};
 export default async function ExplorePage() {
   const pages = (await getContentPages())
     .filter((page) => page.kind !== "product" && page.path !== "/")

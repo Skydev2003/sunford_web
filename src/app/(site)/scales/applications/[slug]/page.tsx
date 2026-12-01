@@ -7,6 +7,7 @@ import { ChevronRight } from "lucide-react";
 import { CatalogProductCard } from "@/features/catalog/components/catalog-product-card";
 import { warehouseBlurDataURL } from "@/features/catalog/server/warehouse-image-previews";
 import { getScaleApplicationListings } from "@/features/catalog/server/scale-applications";
+import { getSiteUrl } from "@/lib/site-url";
 import { scaleApplicationCopy } from "./application-copy";
 import styles from "../scale-applications.module.css";
 
@@ -23,7 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const application = (await getScaleApplicationListings()).find((item) => item.slug === slug);
   if (!application) notFound();
-  return { title: application.label };
+  return {
+    title: application.label,
+    alternates: { canonical: getSiteUrl(`/scales/applications/${application.slug}`) },
+  };
 }
 
 export default async function ScaleApplicationPage({ params }: Props) {

@@ -9,6 +9,7 @@ import { NavigationBackground } from "@/components/layout/navigation-background"
 import { getContentPageIndex } from "@/features/content/server/content-repository";
 import { sunford } from "@/features/home/data/brand";
 import { siteMenuLabel } from "@/features/site/data/site-menu-labels";
+import { getSiteUrl } from "@/lib/site-url";
 import styles from "../../warranty/policy/warranty-policy.module.css";
 import returnStyles from "./return-policy.module.css";
 
@@ -97,6 +98,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title,
+    alternates: { canonical: getSiteUrl("/service/cancel-and-return/policy") },
     description:
       "นโยบาย SUNFORD เกี่ยวกับการยกเลิกคำสั่งซื้อ เงื่อนไขการเปลี่ยนและคืนสินค้า ขั้นตอนส่งคืน และการคืนเงิน",
   };

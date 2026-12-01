@@ -51,10 +51,12 @@ src/app/layout.tsx
 ```text
 page.tsx
   → hero.tsx
-    → hero-scene.tsx                  ฉากวิดีโอ หัวเรื่อง คำอธิบาย และปุ่ม
+    → hero-scene.tsx                  Server Component สำหรับโปสเตอร์ หัวเรื่อง คำอธิบาย และลิงก์
+      → hero-video.tsx                Client Component สำหรับเล่นและหยุดวิดีโอในเบราว์เซอร์
 ```
 
 - [hero.tsx](../src/features/home/components/hero.tsx) ใช้ [hero-scene.tsx](../src/features/home/components/hero-scene.tsx) แสดง Hero ทันทีเมื่อเปิดหน้าแรก
+- `HeroScene` ส่ง `className` ให้ [HeroVideo](../src/features/home/components/hero-video.tsx) ผ่าน props ส่วน `HeroVideo` ใช้ `"use client"` และ `useEffect` เพื่อรอให้โปสเตอร์พร้อม ตรวจว่าฉากอยู่ในจอ และเคารพการตั้งค่าลดการเคลื่อนไหว
 - สไตล์ของฉากอยู่ใน [hero-scene.module.css](../src/features/home/components/hero-scene.module.css)
 - หัวเรื่องและคำบนปุ่ม “ปรึกษาผู้เชี่ยวชาญ” อยู่ใน `hero-scene.tsx` ปุ่มเปิด `/service?section=contact`
 - Hero แสดงโปสเตอร์ตามขนาดจอก่อน แล้วเริ่มเล่น [sunford-web-mobile.mp4](../public/videos/sunford-web-mobile.mp4) บนมือถือ หรือ [sunford-web.mp4](../public/videos/sunford-web.mp4) บนจอใหญ่ ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหวจะเห็นโปสเตอร์ตลอด
@@ -202,8 +204,8 @@ component อ่านค่าหรือรับผ่าน props
 ## ลองอ่านเองหนึ่งรอบ
 
 1. เปิด page.tsx ค้น `<Hero` แล้วดูว่าข้อมูลอะไรส่งเข้าไป
-2. ตาม import ไป hero.tsx แล้วหา `<HeroScene` จะเห็นว่ามันส่ง description, logo และ showAnnouncement ต่อ
-3. เปิด hero-scene.tsx ค้น “สำหรับธุรกิจของคุณ” จะพบหัวเรื่องที่เห็นบนเว็บ
+2. ตาม import ไป `hero.tsx` แล้วหา `<HeroScene` เพื่อดู props สำหรับคำอธิบาย แถบประกาศ และลิงก์รอง
+3. เปิด `hero-scene.tsx` ค้น “สำหรับธุรกิจของคุณ” แล้วตาม `<HeroVideo className={styles.video} />` ไปดูบรรทัด `"use client"` ใน `hero-video.tsx`
 4. ดู `className={styles.cta}` ของปุ่ม แล้วเปิด hero-scene.module.css ค้น `.cta`
 5. ที่ `.cta` จะเห็น `background: var(--red)` ตามไป base.css ค้น `--red` จะเจอต้นทางสี
 6. กลับ page.tsx แล้วตาม component ถัดไปตามหมายเลข โดยใช้คำบนหน้าเว็บเป็นจุดสังเกต

@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getIndexableSiteOrigin, getSiteOrigin, getSiteUrl } from "../../src/lib/site-url";
+import {
+  getIndexableSiteOrigin,
+  getSitemapOrigin,
+  getSiteOrigin,
+  getSiteUrl,
+} from "../../src/lib/site-url";
 
 function withSiteUrl(value: string | undefined, run: () => void) {
   const previous = process.env.NEXT_PUBLIC_SITE_URL;
@@ -73,5 +78,26 @@ test("search indexing requires an explicit HTTPS company domain in production", 
   assert.equal(
     getIndexableSiteOrigin({ ...production, APP_ENV: "uat", NEXT_PUBLIC_SITE_URL }),
     undefined,
+  );
+});
+
+test("the Sunford Vercel production sitemap can be inspected before indexing is enabled", () => {
+  const production = {
+    NODE_ENV: "production",
+    VERCEL_ENV: "production",
+    VERCEL_PROJECT_PRODUCTION_URL: "sunford-web.vercel.app",
+  };
+  assert.equal(getSitemapOrigin(production), "https://sunford-web.vercel.app");
+  assert.equal(getIndexableSiteOrigin(production), undefined);
+  assert.equal(getSitemapOrigin({ ...production, VERCEL_ENV: "preview" }), undefined);
+  assert.equal(getSitemapOrigin({ ...production, APP_ENV: "uat" }), undefined);
+  assert.equal(getSitemapOrigin({ ...production, NODE_ENV: "development" }), undefined);
+  assert.equal(
+    getSitemapOrigin({ ...production, VERCEL_PROJECT_PRODUCTION_URL: "another.vercel.app" }),
+    undefined,
+  );
+  assert.equal(
+    getSitemapOrigin({ ...production, NEXT_PUBLIC_SITE_URL: "https://www.sunford.co.th" }),
+    "https://www.sunford.co.th",
   );
 });

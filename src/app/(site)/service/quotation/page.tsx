@@ -7,9 +7,13 @@ import { getWeighingOptions } from "@/features/content/data/weighing-options";
 import { pricedProducts } from "@/features/catalog/data/quotation";
 import { getCurrentProducts } from "@/features/catalog/server/product-repository";
 import { siteMenuLink } from "@/features/site/data/site-menu-labels";
+import { getSiteUrl } from "@/lib/site-url";
 
 const title = siteMenuLink("/service/quotation").label;
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title,
+  alternates: { canonical: getSiteUrl("/service/quotation") },
+};
 
 async function WarehouseQuotation() {
   await connection();

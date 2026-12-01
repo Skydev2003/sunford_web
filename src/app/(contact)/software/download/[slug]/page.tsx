@@ -12,6 +12,7 @@ import {
 } from "@/features/content/data/software-support";
 import { getContentPageIndex } from "@/features/content/server/content-repository";
 import { SiteLoading } from "@/features/site/components/site-loading";
+import { getSiteUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -40,7 +41,12 @@ function sourceParams(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = await getBuiltInSupportPage(slug);
-  return page ? { title: page.title } : getSourceMetadata(sourceParams(slug));
+  return page
+    ? {
+        title: page.title,
+        alternates: { canonical: getSiteUrl(`/software/download/${page.slug}`) },
+      }
+    : getSourceMetadata(sourceParams(slug));
 }
 
 export default async function SoftwareSupportPage({ params }: Props) {

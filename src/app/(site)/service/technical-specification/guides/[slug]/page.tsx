@@ -6,7 +6,11 @@ import {
   sanitizeTechnicalManual,
   technicalManuals,
 } from "@/features/content/server/technical-manuals";
-import { technicalManualIndex } from "@/features/content/data/technical-manuals";
+import {
+  technicalManualIndex,
+  technicalManualPath,
+} from "@/features/content/data/technical-manuals";
+import { getSiteUrl } from "@/lib/site-url";
 import styles from "./manual.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,7 +26,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: readManual(slug).title };
+  return {
+    title: readManual(slug).title,
+    alternates: { canonical: getSiteUrl(technicalManualPath(slug)) },
+  };
 }
 
 export default async function ManualPage({ params }: Props) {

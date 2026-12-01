@@ -30,6 +30,10 @@
 
 Sitemap สินค้าใช้ slug แบบ lowercase kebab-case ของแค็ตตาล็อกที่ใช้เปิดหน้ารายละเอียด URL สินค้าเดิมที่ยังใช้ชื่อภาษาไทยเปิดดูได้และส่ง `noindex` จนกว่าจะมี URL หลักตามชื่อรุ่นที่ตรวจสอบแล้ว
 
+`/sitemap.xml` ประกาศเฉพาะ URL หลักด้วย `<url><loc>…</loc></url>` และเพิ่มหน้าหมวดย่อยเมื่อมีสินค้าที่เผยแพร่ ส่วน `/robots.txt` ใช้ origin เดียวกันและระบุ `Disallow: /api/` กับ `Disallow: /warehouse-products-test` สำหรับการควบคุมการ crawl
+
+ก่อน cutover เปิด `https://sunford-web.vercel.app/sitemap.xml` เพื่อตรวจ XML ได้จาก Production deployment ของโปรเจกต์ โดยเว้น `NEXT_PUBLIC_SITE_URL` และเปิดใช้ System Environment Variables การทดสอบนี้คง `X-Robots-Tag: noindex` ส่วน `robots.txt` จะประกาศ Sitemap เมื่อกำหนดโดเมนที่เปิด index แล้ว
+
 เมื่อรัน Playwright บนเครื่อง `playwright.config.ts` จะโหลด `.env.local` และ `.env` ผ่าน `@next/env` ให้ตรงกับ Next.js ส่วนการรัน Playwright ทดสอบกับเว็บที่ deploy ด้วยโดเมนจริง ให้ส่ง `NEXT_PUBLIC_SITE_URL` คู่กับ `PLAYWRIGHT_BASE_URL` เช่น `PLAYWRIGHT_BASE_URL=https://<domain> NEXT_PUBLIC_SITE_URL=https://<domain> npx playwright test` เพื่อให้การตรวจ `canonical` และ Open Graph ใช้โดเมนเดียวกันกับฝั่งเซิร์ฟเวอร์
 
 ## Production และ Preview

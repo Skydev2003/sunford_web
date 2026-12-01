@@ -30,6 +30,20 @@ export function getIndexableSiteOrigin(env: Record<string, string | undefined> =
   return url.origin;
 }
 
+export function getSitemapOrigin(env: Record<string, string | undefined> = process.env) {
+  const indexableOrigin = getIndexableSiteOrigin(env);
+  if (indexableOrigin) return indexableOrigin;
+
+  if (
+    env.NODE_ENV === "production" &&
+    env.VERCEL_ENV === "production" &&
+    (!env.APP_ENV || env.APP_ENV === "production") &&
+    !env.NEXT_PUBLIC_SITE_URL?.trim() &&
+    env.VERCEL_PROJECT_PRODUCTION_URL === new URL(DEFAULT_SITE_ORIGIN).hostname
+  )
+    return DEFAULT_SITE_ORIGIN;
+}
+
 export function getSiteUrl(pathname = "/"): string {
   const normalized = pathname.startsWith("/") ? pathname : `/${pathname}`;
   return `${getSiteOrigin()}${normalized}`;
