@@ -49,12 +49,7 @@ test("download directory opens the four software support pages", async ({ page }
 test("RLS1100 shows both year-specific installers in the directory, detail page, and guide", async ({
   page,
 }) => {
-  for (const path of [
-    "/software",
-    "/software/download/sunford-rls1100",
-    "/service/technical-specification/guides/rls1100",
-    "/service/technical-specification?guide=rls1100",
-  ]) {
+  for (const path of ["/software", "/software/download/sunford-rls1100", "/guides/rls1100"]) {
     await page.goto(path);
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /2568.*เป็นต้นไป/ })).toHaveAttribute(
@@ -207,7 +202,7 @@ for (const width of [390, 1440]) {
     );
     await expect(main.getByRole("link", { name: "คู่มือติดตั้ง RLS1100" })).toHaveAttribute(
       "href",
-      "/service/technical-specification/guides/rls1100",
+      "/guides/rls1100",
     );
     const models = main.getByRole("navigation", { name: "เลือกซอฟต์แวร์ตามรุ่นเครื่องชั่ง RLS" });
     await models.getByRole("link", { name: "SUNFORD RLS1800", exact: true }).click();
@@ -300,8 +295,7 @@ test("software detail routes expose only verified downloads or current support o
       path,
     ).toEqual(downloads);
     expect(links, path).toContain("/software");
-    if (guides[slug])
-      expect(links, path).toContain("/service/technical-specification/guides/" + guides[slug]);
+    if (guides[slug]) expect(links, path).toContain("/guides/" + guides[slug]);
     if (!indexes.length) expect(links, path).toContain("/service?section=contact");
     expect(
       $("main.source-content-page .video-card, main.source-content-page iframe").length,
@@ -318,7 +312,7 @@ test("retired manual paths redirect to readable local guides and unknown softwar
     ["/software/download/sunford-pos-smart-retail/sql-server-settings", "sql-server"],
     ["/software/download/sunford-lp50-label-printer/settings", "lp50"],
   ]) {
-    const target = "/service/technical-specification/guides/" + slug;
+    const target = "/guides/" + slug;
     const redirect = await request.get(path, { maxRedirects: 0 });
     expect(redirect.status()).toBe(308);
     expect(redirect.headers().location).toBe(target);

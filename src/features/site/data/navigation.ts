@@ -1,4 +1,8 @@
 import { contactPath } from "@/features/content/data/contact-route";
+import {
+  technicalManualIndex,
+  technicalManualTitle,
+} from "@/features/content/data/technical-manuals";
 import type { NavigationGroup, NavigationItem } from "../types";
 import { productCategoryDefinitions } from "@/features/catalog/data/mock-categories";
 import { platformPlacementDefinitions } from "@/features/catalog/data/platform-subcategory-definitions";
@@ -166,7 +170,7 @@ export const defaultNavigation: NavigationItem[] = [
       {
         label: "ข้อมูลและความช่วยเหลือ",
         links: [
-          { label: "ข้อมูลทางเทคนิคและคู่มือ", href: "/service/technical-specification" },
+          { label: technicalManualTitle, href: technicalManualIndex },
           { label: "สั่งซื้ออะไหล่", href: "/support/accessory" },
           { label: "ติดต่อฝ่ายบริการ", href: contactPath },
         ],
@@ -247,7 +251,7 @@ export const defaultNavigationExtras = {
   helpLinks: [
     { label: "ติดต่อเรา", href: contactPath },
     { label: "ลงทะเบียนรับประกัน", href: "/service/warranty/register" },
-    { label: "ข้อมูลทางเทคนิค", href: "/service/technical-specification" },
+    { label: technicalManualTitle, href: technicalManualIndex },
   ],
   mobileLinks: [] as NavigationGroup["links"],
 };

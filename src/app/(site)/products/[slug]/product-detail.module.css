@@ -20,6 +20,14 @@
   display: grid;
   gap: 28px;
 }
+.breadcrumb {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb > li {
+  display: inline;
+}
 .overview :global(.back-link) {
   justify-self: start;
   margin: 0;

@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
-import { SiteLoading } from "@/features/site/components/site-loading";
+import type { ReactNode } from "react";
 import type { ProductCategorySlug } from "../data/category-paths";
 import { productSubcategoryPages } from "../data/product-subcategory-pages";
 import { primaryScaleGroups } from "../data/scale-subcategory-pages";
 import { ProductSubcategoryLayout, ProductSubcategoryPage } from "./product-subcategory-page";
-import styles from "./product-directory.module.css";
-import overview from "./products-overview.module.css";
 
 type Props = {
   params: Promise<{ group: string }>;
@@ -48,19 +45,7 @@ export function categoryListingRoute(categoryId: ProductCategorySlug) {
         alternates: { canonical: getSiteUrl(definition.href) },
       };
     },
-    Page(props: Props) {
-      return (
-        <Suspense
-          fallback={
-            <p role="status" className={`${overview.sectionInner} ${styles.listingLoading}`}>
-              กำลังโหลดรายการสินค้า…
-            </p>
-          }
-        >
-          <ListingContent {...props} />
-        </Suspense>
-      );
-    },
+    Page: ListingContent,
   };
 }
 
@@ -82,9 +67,5 @@ export function CategoryListingLayout({
   categoryId: ProductCategorySlug;
   children: ReactNode;
 }) {
-  return (
-    <Suspense fallback={<SiteLoading />}>
-      <ProductSubcategoryLayout categoryId={categoryId}>{children}</ProductSubcategoryLayout>
-    </Suspense>
-  );
+  return <ProductSubcategoryLayout categoryId={categoryId}>{children}</ProductSubcategoryLayout>;
 }

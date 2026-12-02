@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useReturnState } from "@/features/site/history/return-state";
 import { useCategories } from "@/features/site/components/categories-provider";
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { SegmentedFilter } from "./segmented-filter";
 import segmentedStyles from "./segmented-filter.module.css";
 import { catalogDefaults } from "@/features/site/data/settings";
 import { useScrollReveal } from "@/components/ui/scroll-reveal";
+import { catalogListingPageSize } from "../data/catalog-entries";
 
 export function ProductCatalog({
   products,
@@ -19,6 +20,7 @@ export function ProductCatalog({
   scoped = false,
   headingLevel,
   copy = catalogDefaults,
+  initialCards,
 }: {
   products: CatalogProduct[];
   full?: boolean;
@@ -26,6 +28,7 @@ export function ProductCatalog({
   scoped?: boolean;
   headingLevel?: "h1" | "h2";
   copy?: typeof catalogDefaults;
+  initialCards?: ReactNode;
 }) {
   const categories = useCategories();
   const category = useCatalogStore((s) => s.category);
@@ -49,10 +52,11 @@ export function ProductCatalog({
   const filterKey = `${category}:${query}`;
   const [pagination, setPagination] = useReturnState("product-catalog.pagination", {
     key: filterKey,
-    limit: 24,
+    limit: catalogListingPageSize,
   });
-  const limit = pagination.key === filterKey ? pagination.limit : 24;
+  const limit = pagination.key === filterKey ? pagination.limit : catalogListingPageSize;
   const visible = matching.slice(0, limit);
+  const useInitialCards = initialCards !== undefined && category === "all" && query === "";
   const grid = useRef<HTMLDivElement>(null);
   useScrollReveal(grid, { grid: true });
   const Heading = headingLevel ?? (full && !scoped ? "h1" : "h2");
@@ -113,7 +117,8 @@ export function ProductCatalog({
         </p>
       )}
       <div ref={grid} className="product-grid" aria-live="polite" data-scroll-reveal-grid="">
-        {visible.map((product) => (
+        {useInitialCards && initialCards}
+        {(useInitialCards ? visible.slice(catalogListingPageSize) : visible).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
       </div>
@@ -121,7 +126,7 @@ export function ProductCatalog({
         <div className="catalog-load-more">
           <button
             className="button button-outline"
-            onClick={() => setPagination({ key: filterKey, limit: limit + 24 })}
+            onClick={() => setPagination({ key: filterKey, limit: limit + catalogListingPageSize })}
           >
             ดูเพิ่มเติม ({visible.length} / {matching.length})
           </button>

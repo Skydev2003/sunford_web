@@ -1,9 +1,12 @@
 import { legacyPathCandidates } from "./public-paths.mjs";
 
-export const technicalManualIndex = "/service/technical-specification";
-export const technicalManualPath = (slug: string) => `${technicalManualIndex}/guides/${slug}`;
-export const guidebookChapterPath = (slug: string) =>
-  `${technicalManualIndex}?guide=${encodeURIComponent(slug)}`;
+export const technicalManualIndex = "/guides";
+export const technicalManualTitle = "คู่มือและสเปก";
+export const technicalManualPath = (slug: string) => `${technicalManualIndex}/${slug}`;
+export const legacyTechnicalManualIndexes = [
+  "/technical-specification",
+  "/service/technical-specification",
+];
 export const guidebookBuyingGuideSlugs = [
   "scales",
   "indicators",
@@ -13,8 +16,8 @@ export const guidebookBuyingGuideSlugs = [
 ] as const;
 
 export const usageGuide = {
+  slug: "basic-usage",
   label: "การใช้งานและการดูแลรักษาเครื่องชั่ง",
-  href: technicalManualPath("basic-usage"),
 };
 
 export const productAdvice = [
@@ -22,24 +25,28 @@ export const productAdvice = [
   { label: "อุตสาหกรรม", slug: "industry" },
   { label: "ร้านค้าและบริการ", slug: "retail" },
   { label: "งานวิเคราะห์", slug: "laboratory" },
-].map(({ label, slug }) => ({ label, href: technicalManualPath(slug) }));
+];
 
 export const installationGuides = [
   {
+    slug: "rls1100",
     label: "วิธีติดตั้งเครื่องชั่งพิมพ์ฉลากบาร์โค้ด RLS1100",
-    href: technicalManualPath("rls1100"),
   },
   {
+    slug: "lp50",
     label: "คู่มือออกแบบฉลากและสลิป LP50",
-    href: technicalManualPath("lp50"),
   },
   {
+    slug: "sql-server",
     label: "คู่มือติดตั้ง SQL Server",
-    href: technicalManualPath("sql-server"),
   },
 ];
 
-const legacyManualRedirects = [
+export const technicalManualSlugs = [usageGuide, ...productAdvice, ...installationGuides].map(
+  ({ slug }) => slug,
+);
+
+export const technicalManualRedirects = [
   ["/support/Usage", "basic-usage"],
   ["/support/Technical-assistance/laboratory", "laboratory"],
   ["/support/Technical-assistance/industrial", "industry"],
@@ -54,12 +61,3 @@ const legacyManualRedirects = [
     permanent: true,
   })),
 );
-
-export const technicalManualRedirects = [
-  ...legacyManualRedirects,
-  ...guidebookBuyingGuideSlugs.map((slug) => ({
-    source: `/guides/${slug}`,
-    destination: guidebookChapterPath(slug),
-    permanent: true,
-  })),
-];

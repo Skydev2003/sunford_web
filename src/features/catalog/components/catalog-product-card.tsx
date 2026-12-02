@@ -1,22 +1,10 @@
-"use client";
-
 import Link from "next/link";
-import { Check, Plus } from "lucide-react";
 import { ProductImage } from "@/components/ui/product-image";
-import { useCatalogStore } from "@/stores/catalog-store";
 import type { ProductCardData } from "../types";
+import { catalogProductPhoto } from "../data/overview-lineup";
+import { CatalogCompareButton } from "./catalog-compare-button";
 import { ProductCardCaption } from "./product-card-caption";
 import styles from "./product-browser.module.css";
-
-const productPhotos: Record<string, string> = {
-  "acs30-jc21": "/images/products/acs30-jc21-cutout.png",
-  wps10ks: "/images/products/wps10ks.png",
-  feh5ks: "/images/products/feh5ks.png",
-};
-
-export const catalogProductPhoto = (
-  product: Pick<ProductCardData, "id" | "image" | "warehouseSku">,
-) => (product.warehouseSku ? product.image : productPhotos[product.id] || product.image);
 
 export function CatalogProductCard({
   product,
@@ -37,10 +25,6 @@ export function CatalogProductCard({
   imageBlurDataURL?: string;
   returnContext?: import("../data/product-subcategory-pages").ProductReturnContext;
 }) {
-  const compareIds = useCatalogStore((s) => s.compareIds);
-  const compareMode = useCatalogStore((s) => s.compareMode);
-  const toggleCompare = useCatalogStore((s) => s.toggleCompare);
-  const selected = compareIds.includes(product.id);
   const href = `/products/${product.slug}${returnContext ? `?from=${returnContext}` : ""}`;
   return (
     <article
@@ -67,17 +51,7 @@ export function CatalogProductCard({
           }
         />
       </Link>
-      {compareMode && (
-        <button
-          className={styles.compare}
-          aria-label={`${selected ? "นำออกจาก" : "เพิ่มเพื่อ"}เปรียบเทียบ ${product.name}`}
-          aria-pressed={selected}
-          disabled={!selected && compareIds.length >= 3}
-          onClick={() => toggleCompare(product.id)}
-        >
-          {selected ? <Check size={15} /> : <Plus size={15} />}
-        </button>
-      )}
+      <CatalogCompareButton id={product.id} name={product.name} />
       <ProductCardCaption
         className={styles.copy}
         headingLevel={headingLevel}

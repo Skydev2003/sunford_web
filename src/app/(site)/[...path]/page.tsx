@@ -8,7 +8,7 @@ import {
   importedPages,
 } from "@/features/content/server/content-repository";
 import { getStorefrontProducts, getProduct } from "@/features/catalog/server/product-repository";
-import { ProductCatalog } from "@/features/catalog/components/product-catalog";
+import { ServerProductCatalog } from "@/features/catalog/components/server-product-catalog";
 import { getClientProducts } from "@/features/catalog/server/client-products";
 import { ContentDirectory } from "@/features/content/components/content-directory";
 import { ProductImage } from "@/components/ui/product-image";
@@ -31,7 +31,11 @@ import {
   getEditorialSection,
   publishedEditorialArticlePaths,
 } from "@/features/content/data/editorial-sections";
-import { technicalManualRedirects } from "@/features/content/data/technical-manuals";
+import {
+  legacyTechnicalManualIndexes,
+  technicalManualIndex,
+  technicalManualRedirects,
+} from "@/features/content/data/technical-manuals";
 import { softwareSupportPages } from "@/features/content/data/software-support";
 import { resolveCategoryHref } from "@/features/catalog/data/category-destinations";
 import { getProductSubcategoryPageByHref } from "@/features/catalog/data/product-subcategory-pages";
@@ -49,7 +53,8 @@ export function generateStaticParams() {
     "/warranty/register",
     "/warranty/policy",
     "/cancel-and-return/policy",
-    "/technical-specification",
+    ...legacyTechnicalManualIndexes,
+    technicalManualIndex,
     "/software",
     legacySoftwareCatalogPath,
     ...mainPageRedirects.flatMap(({ source, destination }) => [source, destination.split("#")[0]]),
@@ -165,7 +170,7 @@ export default async function SourceContentPage({
         ) : (
           <nav className="container source-section-links" aria-label="ข้อมูลที่เปิดอ่านได้">
             <Link href="/products">ดูแค็ตตาล็อกสินค้า</Link>
-            <Link href="/service/technical-specification">ดูข้อมูลทางเทคนิคและคู่มือ</Link>
+            <Link href={technicalManualIndex}>ดูข้อมูลทางเทคนิคและคู่มือ</Link>
             <Link href="/scales">ดูเครื่องชั่งทั้งหมด</Link>
           </nav>
         )}
@@ -336,7 +341,7 @@ export default async function SourceContentPage({
       {page.kind === "collection" ? (
         <>
           {products.length ? (
-            <ProductCatalog key={page.path} products={products} full heading={title} scoped />
+            <ServerProductCatalog key={page.path} products={products} full heading={title} scoped />
           ) : (
             <div className="container source-empty">
               <p>ยังไม่มีสินค้าในหมวดหมู่นี้</p>
@@ -372,7 +377,7 @@ export default async function SourceContentPage({
       {section &&
         page.kind !== "collection" &&
         (products.length > 0 ? (
-          <ProductCatalog key={page.path} products={products} full heading={title} scoped />
+          <ServerProductCatalog key={page.path} products={products} full heading={title} scoped />
         ) : (
           <div className="container source-empty">
             <p>ยังไม่มีสินค้าในหมวดหมู่นี้</p>

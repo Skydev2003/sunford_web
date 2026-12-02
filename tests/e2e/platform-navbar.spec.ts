@@ -11,6 +11,27 @@ const indicatorFeatures = [
 ];
 const platformFeatures = ["Bench-top", "Mini-floor", "Standard-floor", "High-Leg", "Weighing desk"];
 
+test("direct Platform filter links expose the selected feature and lineup without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const [href, selection] of [
+      ["/platforms/structures?type=bench-top", "Bench-top"],
+      ["/platforms/indicators?feature=connectivity", "เชื่อมต่ออุปกรณ์"],
+    ]) {
+      const response = await page.goto(href, { waitUntil: "domcontentloaded" });
+      expect(response?.ok()).toBe(true);
+      await expect(page.locator("[data-active-catalog-feature] span")).toHaveText(selection);
+      await expect(page.locator("[data-active-catalog-feature]")).toBeVisible();
+      await expect(page.locator("#products-lineup").getByRole("link").first()).toBeVisible();
+    }
+  } finally {
+    await page.close();
+  }
+});
+
 test("desktop reveals one Platform feature group at a time with hover and keyboard", async ({
   page,
 }) => {

@@ -1,5 +1,6 @@
 "use client";
 import { contactPath } from "@/features/content/data/contact-route";
+import { technicalManualIndex } from "@/features/content/data/technical-manuals";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useCategories } from "@/features/site/components/categories-provider";
 import Link from "next/link";
@@ -299,7 +300,7 @@ export function ProductStorefront({
                   ลงทะเบียนรับประกัน <ChevronRight size={16} />
                 </span>
               </Link>
-              <Link href="/service/technical-specification" className="store-editorial-card">
+              <Link href={technicalManualIndex} className="store-editorial-card">
                 <p className="store-card-eyebrow">บริการและการสนับสนุน</p>
                 <h3>
                   รู้จักเครื่องชั่งของคุณ

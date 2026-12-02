@@ -76,6 +76,7 @@
 }
 
 .navigationTitle {
+  display: block;
   margin-block-end: 0.625rem;
   padding-inline: 0.625rem;
   color: var(--muted);

@@ -1,5 +1,88 @@
 import { expect, test } from "@playwright/test";
 
+test("the site header and footer mark link groups as lists", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products");
+
+  const header = page.locator("header[data-products-header]");
+  const menuLinks = header.locator("nav > ul.desktop-nav > li > a[href]");
+  await expect(menuLinks.first()).toBeVisible();
+  await expect(menuLinks.filter({ hasText: "เครื่องชั่ง" }).first()).toBeVisible();
+
+  const footer = page.locator("footer.site-footer");
+  await expect(footer.locator("nav.footer-links > ul > li > a[href]").first()).toBeVisible();
+  await expect(footer.locator("nav.footer-legal > ul > li > a[href]").first()).toBeVisible();
+});
+
+test("published articles expose ordered headings and meaningful image descriptions", async ({
+  page,
+}) => {
+  await page.goto("/service/articles/before-using-a-price-computing-scale");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(main.getByRole("heading", { level: 2 }).first()).toBeVisible();
+  await expect(
+    main.getByRole("img", { name: "แผ่นภาพข้อควรระวังก่อนใช้งานเครื่องชั่งคำนวณราคา" }),
+  ).toBeVisible();
+});
+
+test("static site pages expose their main heading with JavaScript disabled", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  try {
+    for (const [href, heading] of [
+      ["/mes", "ระบบ MES"],
+      ["/service/warranty/policy", "เงื่อนไขรับประกัน"],
+    ]) {
+      const response = await page.goto(href, { waitUntil: "domcontentloaded" });
+      expect(response?.ok()).toBe(true);
+      await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    }
+  } finally {
+    await page.close();
+  }
+});
+
+for (const [href, content] of [
+  ["/", "main p"],
+  ["/products", 'main a[href^="/products/"]'],
+  ["/scales", 'main a[href^="/products/"]'],
+  ["/scales/industrial?feature=water-resistant", 'main article a[href^="/products/"] > h3'],
+  ["/products/wps10ks", "main #product-specifications dl dd"],
+  ["/service/warranty/policy", "main p"],
+  ["/guides", 'main a[href="/guides/basic-usage"]'],
+  ["/guides/scales", "main #guide-content section h2"],
+]) {
+  test(`${href} reads from navigation to footer without styles or JavaScript`, async ({
+    browser,
+    baseURL,
+  }) => {
+    const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+    try {
+      await page.route("**/*", (route) =>
+        route.request().resourceType() === "stylesheet" ? route.abort() : route.continue(),
+      );
+      const response = await page.goto(href, { waitUntil: "domcontentloaded" });
+      expect(response?.ok(), href).toBe(true);
+      await expect(
+        page.locator("header nav > ul.desktop-nav > li > a[href]").first(),
+      ).toBeVisible();
+      await expect(page.locator("main h1")).toHaveCount(1);
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator(content).first()).toBeVisible();
+      await expect(page.locator("footer nav.footer-links li a[href]").first()).toBeVisible();
+      const landmarks = await page
+        .locator("header[data-products-header], main, footer.site-footer")
+        .evaluateAll((elements) => elements.map((element) => element.localName));
+      expect(landmarks).toEqual(["header", "main", "footer"]);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
 test.use({ reducedMotion: "reduce" });
 
 test("desktop keyboard reaches submenu destinations and Escape returns focus", async ({ page }) => {

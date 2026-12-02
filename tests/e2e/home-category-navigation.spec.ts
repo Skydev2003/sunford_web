@@ -29,7 +29,7 @@ for (const width of [390, 768, 833, 834, 1024, 1400, 1440, 1920]) {
         await header.evaluate((element, home) => {
           const nav = element.querySelector(home ? ".header-inner" : "[data-products-nav]")!;
           const logo = nav.querySelector("a")!;
-          const links = home ? nav.querySelectorAll(".desktop-nav > a") : nav.children[1].children;
+          const links = nav.querySelectorAll(".desktop-nav > li > a");
           const rect = (node: Element) => {
             const { x, y, width, height } = node.getBoundingClientRect();
             return [x, y, width, height];
@@ -82,7 +82,7 @@ for (const width of [1400, 1440, 1920]) {
       "background-color",
       "rgba(17, 17, 17, 0.5)",
     );
-    await expect(header.locator(".desktop-nav > a")).toHaveText(labels);
+    await expect(header.locator(".desktop-nav > li > a")).toHaveText(labels);
     await page.evaluate(() => document.fonts.ready);
     const rectangles = await header.locator(".header-inner > *").evaluateAll((elements) =>
       elements.map((el) => {
@@ -236,7 +236,7 @@ test("Home category links work before hydration", async ({ page }) => {
   });
   try {
     await page.goto("/", { waitUntil: "commit" });
-    await expect(page.locator(".desktop-nav > a")).toHaveText(labels);
+    await expect(page.locator(".desktop-nav > li > a")).toHaveText(labels);
     const parent = page.locator('.desktop-nav a[href="/platforms"]');
     await expect(parent).toBeVisible();
     await parent.click({ noWaitAfter: true });

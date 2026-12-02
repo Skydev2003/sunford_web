@@ -1,4 +1,8 @@
 import { contactPath } from "@/features/content/data/contact-route";
+import {
+  technicalManualIndex,
+  technicalManualTitle,
+} from "@/features/content/data/technical-manuals";
 import { mesPaths } from "@/features/content/data/mes-paths";
 import { isProductCategoryPath } from "@/features/catalog/data/category-paths";
 import { productListingFeatureHref } from "@/features/catalog/data/catalog-submenu-destinations";
@@ -189,7 +193,7 @@ export function getPrimaryNavigationItems(
     return [...byDestination.values()];
   };
   const help = links([
-    ["คู่มือและสเปก", "/service/technical-specification"],
+    [technicalManualTitle, technicalManualIndex],
     ["ลงทะเบียนรับประกัน", "/service/warranty/register"],
     ["เงื่อนไขรับประกัน", "/service/warranty/policy"],
     ["ติดต่อฝ่ายบริการ", contactPath],
@@ -358,7 +362,7 @@ export function getPrimaryNavigationItems(
             ["ตั้งพื้น", "/scales/floor"],
           ],
           links([
-            ["คู่มือและสเปก", "/service/technical-specification"],
+            [technicalManualTitle, technicalManualIndex],
             ["ขอใบเสนอราคา", "/service/quotation"],
             ["ลงทะเบียนรับประกัน", "/service/warranty/register"],
             ["ติดต่อฝ่ายบริการ", contactPath],
@@ -507,7 +511,7 @@ export function getPrimaryNavigationItems(
             ["สแกนเนอร์และลิ้นชัก", "/accessories/scanners-and-cash-drawers"],
           ],
           links([
-            ["คู่มือและสเปก", "/service/technical-specification"],
+            [technicalManualTitle, technicalManualIndex],
             ["ขอใบเสนอราคา", "/service/quotation"],
             ["ลงทะเบียนรับประกัน", "/service/warranty/register"],
             ["ติดต่อฝ่ายบริการ", contactPath],
@@ -602,6 +606,7 @@ export function getPrimaryNavigationItems(
             {
               label: "เอกสาร",
               links: [
+                [technicalManualTitle, technicalManualIndex],
                 ["บทความ", editorialArticlesPath],
                 ["เกี่ยวกับผลิตภัณฑ์", "/service/technical-assistance"],
                 ["เงื่อนไขการรับประกัน", "/service/warranty/policy"],
@@ -620,7 +625,7 @@ export function getPrimaryNavigationItems(
           ],
           [
             ["ดาวน์โหลดซอฟต์แวร์", "/software"],
-            ["คู่มือและสเปก", "/service/technical-specification"],
+            [technicalManualTitle, technicalManualIndex],
           ],
           links([
             ["เงื่อนไขรับประกัน", "/service/warranty/policy"],

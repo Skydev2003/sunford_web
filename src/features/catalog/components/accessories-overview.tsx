@@ -1,7 +1,6 @@
-import type { OverviewFeature } from "../data/catalog-overview-features";
 import Link from "next/link";
-import { ProductsOverview } from "./products-overview";
-import { getProductCategories } from "../server/product-categories";
+import { CategoryProductsOverview } from "./category-products-overview";
+import type { CategoryOverviewData } from "../server/overview-feature";
 import { getStorefrontProducts } from "../server/product-repository";
 import { additionalAccessorySubcategoryPages } from "../data/additional-subcategory-pages";
 import { buyingGuideHref, guidebookBuyingGuides } from "@/features/content/data/buying-guides";
@@ -19,15 +18,8 @@ const topicImages: Readonly<Record<string, string>> = {
   consumables: "/images/imported/b75fc9d2b3417192cc3c.png",
 };
 
-export async function AccessoriesOverview({
-  overviewFeature,
-}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
-  const {
-    products: catalogProducts,
-    categories,
-    cardNames,
-    readySubcategoryHrefs,
-  } = await getProductCategories();
+export async function AccessoriesOverview({ catalog, overviewFeature }: CategoryOverviewData) {
+  const { products: catalogProducts, categories, cardNames, readySubcategoryHrefs } = catalog;
   const category = categories.find(({ id }) => id === "accessories")!;
   const ids = new Set(category.productIds);
   const products = catalogProducts.filter(({ id }) => ids.has(id));
@@ -90,7 +82,7 @@ export async function AccessoriesOverview({
     })),
   ];
   return (
-    <ProductsOverview
+    <CategoryProductsOverview
       products={products}
       categories={[{ ...category, subcategories }]}
       cardNames={cardNames}

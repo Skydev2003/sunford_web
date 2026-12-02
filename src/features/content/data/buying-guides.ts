@@ -1,5 +1,5 @@
 import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
-import { guidebookBuyingGuideSlugs, guidebookChapterPath } from "./technical-manuals";
+import { guidebookBuyingGuideSlugs, technicalManualPath } from "./technical-manuals";
 
 export type BuyingGuide = {
   slug: string;
@@ -294,10 +294,13 @@ export const guidebookBuyingGuides = guidebookBuyingGuideSlugs.map((slug) => {
   };
 });
 
+export const buyingGuideSlugs = guidebookBuyingGuides.flatMap(({ slug, sections }) => [
+  slug,
+  ...sections.map((section) => section.slug),
+]);
+
 export function buyingGuideHref(slug: string, sectionId?: string) {
   const guide = guidebookBuyingGuides.find((entry) => entry.slug === slug);
   const section = guide?.sections.find(({ id }) => id === sectionId);
-  return section
-    ? `${guidebookChapterPath(section.slug)}#guide-content`
-    : guidebookChapterPath(slug);
+  return section ? `${technicalManualPath(section.slug)}#guide-content` : technicalManualPath(slug);
 }

@@ -13,7 +13,7 @@ test("non-scale specifications preserve Warehouse values and open one group at a
   const p = products.find((p) => p.warehouseSku === "G107770")!;
   await page.goto(`/products/${p.slug}`, { waitUntil: "domcontentloaded" });
   const specs = page.locator("#product-specifications");
-  const buttons = specs.locator("article > button");
+  const buttons = specs.getByRole("heading", { level: 3 }).getByRole("button");
   const visible = specs.locator("dl:visible");
   await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
   await expect(visible).toHaveCount(1);

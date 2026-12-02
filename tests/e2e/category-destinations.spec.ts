@@ -45,21 +45,21 @@ for (const width of [390, 1440]) {
   test(`Guide return and body links keep their category at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     for (const [id, label] of categories) {
+      const guide = guidebookBuyingGuides.find((item) => item.slug === id)!;
       await page.goto(`/guides/${id}`);
       await page.getByRole("link", { name: "ดูสินค้าในหมวดนี้", exact: false }).click();
-      await expect(page).toHaveURL(new RegExp(`/${id}$`));
+      await expect(page).toHaveURL(guide.productHref);
       await expect(page.locator("main#main-content:visible h1")).toHaveText(
-        catalogPageTitle(`/${id}`, label),
+        catalogPageTitle(guide.productHref, label),
       );
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      const guide = guidebookBuyingGuides.find((item) => item.slug === id)!;
       for (const link of guide.sections
         .flatMap((section) => section.links)
         .filter(
           ({ href }) =>
             Boolean(getProductSubcategoryPageByHref(href)) || isProductCategoryPath(href),
         )) {
-        await page.goto(`/service/technical-specification?guide=${id}`);
+        await page.goto(`/guides/${id}`);
         const entry = page
           .locator("main#main-content:visible article")
           .getByRole("link", { name: link.label, exact: true });

@@ -1,10 +1,10 @@
 "use client";
 import { useReturnState } from "@/features/site/history/return-state";
 
-import { Suspense, useCallback, useEffect, useRef } from "react";
+import { Suspense, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, GitCompareArrows, Package, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, GitCompareArrows, Search } from "lucide-react";
 import { ProductImage } from "@/components/ui/product-image";
 import { useScrollReveal } from "@/components/ui/scroll-reveal";
 import { useCatalogStore } from "@/stores/catalog-store";
@@ -14,13 +14,17 @@ import { ProductCardHighlight } from "./product-card-highlight";
 import { catalogImageLeadMargin, prepareCardImage } from "./catalog-image-preparation";
 import type { ProductCategory } from "../data/mock-categories";
 import { getProductSubcategoryPage } from "../data/product-subcategory-pages";
-import { catalogModelLabel } from "../data/catalog-card-names";
+import {
+  catalogListingPageSize,
+  filterCatalogEntries,
+  getCatalogEntries,
+} from "../data/catalog-entries";
 import type { ProductListingFeature } from "../data/product-listing-features";
 import { isPlatformPlacementId } from "../data/platform-subcategory-definitions";
-import { CatalogProductCard, catalogProductPhoto } from "./catalog-product-card";
+import { catalogProductPhoto } from "../data/overview-lineup";
+import { CatalogEntryCard } from "./catalog-entry-card";
 import { CatalogSearchField } from "./catalog-search-field";
 import { useListingSearch } from "./product-subcategory-shell";
-import cardStyles from "./product-browser.module.css";
 import styles from "./product-category-mock.module.css";
 import { SegmentedFilter } from "./segmented-filter";
 
@@ -58,6 +62,7 @@ export function ProductCategoryMock({
   imagePreviews,
   listingFeatures,
   initialFeature,
+  initialCards,
 }: {
   products: ClientProduct[];
   categories: ProductCategory[];
@@ -68,6 +73,7 @@ export function ProductCategoryMock({
   imagePreviews?: Record<string, string>;
   listingFeatures?: ProductListingFeature[];
   initialFeature?: string;
+  initialCards?: ReactNode;
 }) {
   const [savedCategory, setCategory] = useReturnState(
     "product-category-mock.category",
@@ -81,7 +87,7 @@ export function ProductCategoryMock({
   const subcategory = subcategoryId ?? savedSubcategory;
   const [pagination, setPagination] = useReturnState("product-category-mock.pagination", {
     key: "",
-    limit: 24,
+    limit: catalogListingPageSize,
   });
   const subcategoryTrack = useRef<HTMLDivElement>(null);
   const categoryTrack = useRef<HTMLElement>(null);
@@ -128,58 +134,29 @@ export function ProductCategoryMock({
   const startCompare = useCatalogStore((state) => state.startCompare);
   const activeCategory = categories.find((item) => item.id === category);
   const activeSubcategory = activeCategory?.subcategories.find((item) => item.id === subcategory);
-  const selectedIds = activeCategory
-    ? new Set(activeSubcategory?.productIds ?? activeCategory.productIds)
-    : undefined;
   const normalizedQuery = query.trim().toLowerCase();
   const productsById = new Map(products.map((product) => [product.id, product]));
   const showcaseProducts = products
     .filter((product) => product.featured && product.image)
     .slice(0, 2);
-  const missingModels =
-    !activeSubcategory &&
-    (activeCategory?.id === "scales" ||
-      activeCategory?.id === "platforms" ||
-      activeCategory?.id === "indicators" ||
-      activeCategory?.id === "accessories")
-      ? [
-          ...new Map(
-            activeCategory.subcategories
-              .flatMap((child) => child.entries ?? [])
-              .filter((entry) => !entry.productId)
-              .map((entry) => [entry.model, entry]),
-          ).values(),
-        ]
-      : [];
-  const entries: { model: string; product?: ClientProduct }[] = activeSubcategory?.entries
-    ? activeSubcategory.entries.map((entry) => ({
-        model: catalogModelLabel(entry.model),
-        product: productsById.get(entry.productId ?? ""),
-      }))
-    : [
-        ...products
-          .filter((product) => !selectedIds || selectedIds.has(product.id))
-          .map((product) => ({ model: cardNames[product.id] ?? product.name, product })),
-        ...missingModels.map((entry) => ({ model: entry.model })),
-      ];
-  const matching = entries
-    .filter(({ product }) =>
-      activeFeatures.every(({ productIds }) => Boolean(product && productIds.includes(product.id))),
-    )
-    .filter(({ model, product }) =>
-      `${model} ${product?.warehouseSku ?? ""} ${product?.name ?? ""} ${product?.warehouseName ?? ""} ${product?.subtitle ?? ""} ${product?.description ?? ""}`
-        .toLowerCase()
-        .includes(normalizedQuery),
-    )
-    .sort((a, b) =>
-      activeSubcategory?.entries
-        ? 0
-        : Number(Boolean(b.product?.featured)) - Number(Boolean(a.product?.featured)),
-    );
+  const matching = filterCatalogEntries(
+    getCatalogEntries(products, cardNames, activeCategory, activeSubcategory),
+    activeFeatures,
+    normalizedQuery,
+  );
   const realCount = matching.filter((entry) => entry.product).length;
   const mockCount = matching.length - realCount;
   const filterKey = `${category}:${subcategory}:${activeFeatures.map(({ id }) => id).join(",")}:${normalizedQuery}:${listingSearch?.revision ?? 0}`;
-  const limit = pagination.key === filterKey ? pagination.limit : 24;
+  const limit = pagination.key === filterKey ? pagination.limit : catalogListingPageSize;
+  const showInitialCards =
+    initialCards !== undefined &&
+    !normalizedQuery &&
+    activeFeatures.length === (initialFeature ? 1 : 0) &&
+    (!initialFeature || activeFeatures[0]?.id === initialFeature);
+  const returnContext =
+    presentation === "listing"
+      ? getProductSubcategoryPage(subcategoryId, categoryId)?.returnContext
+      : undefined;
   useEffect(() => {
     const grid = results.current;
     if (!gridReveal || !grid || typeof IntersectionObserver === "undefined") return;
@@ -204,7 +181,9 @@ export function ProductCategoryMock({
       setCategory(parent);
       setSubcategory(child);
       setPagination((previous) =>
-        previous.key.startsWith(`${parent}:${child}:`) ? previous : { key: "", limit: 24 },
+        previous.key.startsWith(`${parent}:${child}:`)
+          ? previous
+          : { key: "", limit: catalogListingPageSize },
       );
     },
     [categoryId, subcategoryId, setCategory, setSubcategory, setPagination],
@@ -219,7 +198,7 @@ export function ProductCategoryMock({
   };
   const selectSubcategory = (id: string) => {
     setSubcategory(id);
-    setPagination({ key: "", limit: 24 });
+    setPagination({ key: "", limit: catalogListingPageSize });
     const url = new URL(window.location.href);
     if (id === "all") url.searchParams.delete("subcategory");
     else url.searchParams.set("subcategory", id);
@@ -316,7 +295,7 @@ export function ProductCategoryMock({
           value={query}
           onChange={(value) => {
             setQuery(value);
-            setPagination({ key: "", limit: 24 });
+            setPagination({ key: "", limit: catalogListingPageSize });
           }}
         />
       )}
@@ -568,43 +547,30 @@ export function ProductCategoryMock({
           className={gridReveal ? styles.directoryGrid : styles.grid}
           aria-label="รายการสินค้า"
         >
-          {matching.slice(0, limit).map(({ product, model }, index) =>
-            product ? (
-              <CatalogProductCard
-                returnContext={
-                  presentation === "listing"
-                    ? getProductSubcategoryPage(subcategoryId, categoryId)?.returnContext
-                    : undefined
-                }
-                key={`${product.id}:${model}`}
-                categoryLift={gridReveal}
-                directory={gridReveal}
-                prioritizeImage={presentation === "listing" && index < 6}
-                preloadImageMedia={
-                  presentation === "listing" &&
-                  subcategoryId === "scale-kitchen" &&
-                  index === 0 &&
-                  !normalizedQuery
-                    ? "(min-width: 375px) and (min-height: 800px)"
-                    : undefined
-                }
-                imageBlurDataURL={imagePreviews?.[product.image]}
-                product={{ ...product, name: product.warehouseSku ? product.name : model }}
-              />
-            ) : (
-              <article
-                key={`mock:${model}`}
-                className={`${cardStyles.card} ${styles.mockCard}`}
-                data-mock-product="true"
-              >
-                <div className={styles.mockArt}>
-                  <Package size={54} strokeWidth={1.2} aria-hidden="true" />
-                  <span className={styles.mockBadge}>Mock</span>
-                </div>
-                <h3>{model}</h3>
-              </article>
-            ),
-          )}
+          {showInitialCards && initialCards}
+          {matching
+            .slice(showInitialCards ? catalogListingPageSize : 0, limit)
+            .map((entry, offset) => {
+              const index = showInitialCards ? offset + catalogListingPageSize : offset;
+              return (
+                <CatalogEntryCard
+                  key={entry.product ? `${entry.product.id}:${entry.model}` : `mock:${entry.model}`}
+                  entry={entry}
+                  directory={gridReveal}
+                  prioritizeImage={presentation === "listing" && index < 6}
+                  preloadImageMedia={
+                    presentation === "listing" &&
+                    subcategoryId === "scale-kitchen" &&
+                    index === 0 &&
+                    !normalizedQuery
+                      ? "(min-width: 375px) and (min-height: 800px)"
+                      : undefined
+                  }
+                  imagePreviews={imagePreviews}
+                  returnContext={returnContext}
+                />
+              );
+            })}
         </div>
         {!matching.length && (
           <div className={styles.empty}>
@@ -636,7 +602,7 @@ export function ProductCategoryMock({
           <button
             type="button"
             className={styles.more}
-            onClick={() => setPagination({ key: filterKey, limit: limit + 24 })}
+            onClick={() => setPagination({ key: filterKey, limit: limit + catalogListingPageSize })}
           >
             ดูเพิ่มเติม ({Math.min(limit, matching.length)} / {matching.length})
           </button>

@@ -5,9 +5,9 @@ import {
   type OverviewFeature,
 } from "../data/catalog-overview-features";
 import { platformCatalogSections } from "../data/catalog-submenu-destinations";
-import { ProductsOverview } from "./products-overview";
+import { CategoryProductsOverview } from "./category-products-overview";
 import { SegmentedFilter } from "./segmented-filter";
-import { getProductCategories } from "../server/product-categories";
+import type { CategoryOverviewData } from "../server/overview-feature";
 import { buyingGuideHref, guidebookBuyingGuides } from "@/features/content/data/buying-guides";
 import { getSettings } from "@/features/site/server/documents";
 import {
@@ -35,15 +35,8 @@ const topicImages: Readonly<Record<string, string>> = {
   compare: "/images/category-chapters/indicators/led.webp",
 };
 
-export async function IndicatorsOverview({
-  overviewFeature,
-}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
-  const {
-    products: catalogProducts,
-    categories,
-    cardNames,
-    readySubcategoryHrefs,
-  } = await getProductCategories();
+export async function IndicatorsOverview({ catalog, overviewFeature }: CategoryOverviewData) {
+  const { products: catalogProducts, categories, cardNames, readySubcategoryHrefs } = catalog;
   const category = categories.find(({ id }) => id === "indicators")!;
   const ids = new Set(category.productIds);
   const products = catalogProducts
@@ -95,7 +88,7 @@ export async function IndicatorsOverview({
     ...defaultNavigationExtras,
   });
   return (
-    <ProductsOverview
+    <CategoryProductsOverview
       products={products}
       categories={[category]}
       cardNames={cardNames}
@@ -113,12 +106,7 @@ export async function IndicatorsOverview({
   );
 }
 
-async function IndicatorListingFilters({
-  feature,
-}: {
-  feature?: Promise<OverviewFeature | undefined>;
-}) {
-  const overviewFeature = await feature;
+function IndicatorListingFilters({ feature: overviewFeature }: { feature?: OverviewFeature }) {
   return (
     <nav className={styles.lineupFilters} aria-label="คุณสมบัติอินดิเคเตอร์">
       <SegmentedFilter value={overviewFeature?.id ?? "all"}>

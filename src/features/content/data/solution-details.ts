@@ -4,6 +4,7 @@ import type { Product } from "@/features/catalog/types";
 import { additionalScaleSubcategoryPages } from "@/features/catalog/data/additional-subcategory-pages";
 import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import { mesPaths } from "./mes-paths";
+import { technicalManualIndex } from "./technical-manuals";
 
 type Destination = { href: string; label: string };
 type Solution = {
@@ -15,7 +16,7 @@ type Solution = {
   evidence?: (product: Product) => string | undefined;
 };
 
-const details = { href: "/service/technical-specification", label: "ค้นหาคู่มือและสเปกสินค้า" };
+const details = { href: technicalManualIndex, label: "ค้นหาคู่มือและสเปกสินค้า" };
 const software = { href: "/software", label: "ดาวน์โหลดซอฟต์แวร์" };
 const industrial = { href: "/scales/industrial", label: "สำรวจเครื่องชั่งอุตสาหกรรม" };
 const indicators = { href: platformIndicatorsPath, label: "สำรวจอินดิเคเตอร์แท่นชั่ง" };

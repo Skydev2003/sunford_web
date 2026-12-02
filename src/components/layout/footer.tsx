@@ -49,7 +49,7 @@ function FooterTemplate(site: SiteSettings) {
               <strong>ความเที่ยงตรง ที่คุณวางใจ</strong>
               <span>Precision you can trust.</span>
             </p>
-            <div className="footer-contact-list">
+            <address className="footer-contact-list">
               <a href={site.phoneHref} className="footer-contact-row">
                 <span className="footer-contact-icon">
                   <Phone size={17} />
@@ -75,10 +75,18 @@ function FooterTemplate(site: SiteSettings) {
                   </span>
                 </span>
               </Link>
-            </div>
+            </address>
             <nav className="footer-company" aria-label="SUNFORD">
-              <Link href={sunford.about}>{siteMenuLabel(sunford.about, "เกี่ยวกับ SUNFORD")}</Link>
-              <Link href={sunford.contact}>{siteMenuLabel(sunford.contact, "ติดต่อเรา")}</Link>
+              <ul className="footer-nav-list" role="list">
+                <li>
+                  <Link href={sunford.about}>
+                    {siteMenuLabel(sunford.about, "เกี่ยวกับ SUNFORD")}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={sunford.contact}>{siteMenuLabel(sunford.contact, "ติดต่อเรา")}</Link>
+                </li>
+              </ul>
             </nav>
             <div className="footer-socials" aria-label="ติดตาม Sunford">
               {site.messenger && (
@@ -132,7 +140,17 @@ function FooterTemplate(site: SiteSettings) {
           </div>
           {footerNavigation.map((group) => (
             <div className="footer-column" key={group.label}>
-              <FooterNavigationGroup label={group.label} links={group.links} />
+              <FooterNavigationGroup label={group.label}>
+                <nav className="footer-links" aria-label={group.label}>
+                  <ul className="footer-nav-list" role="list">
+                    {group.links.map(({ href, label }) => (
+                      <li key={href}>
+                        <Link href={href}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </FooterNavigationGroup>
             </div>
           ))}
         </div>
@@ -141,11 +159,13 @@ function FooterTemplate(site: SiteSettings) {
         <div className="container footer-bottom">
           <span>© {new Date().getFullYear()} SUNFORD. All rights reserved.</span>
           <nav className="footer-legal" aria-label="นโยบาย">
-            {footerLegalLinks.map((entry) => (
-              <Link key={entry.href} href={entry.href}>
-                {entry.label}
-              </Link>
-            ))}
+            <ul className="footer-nav-list" role="list">
+              {footerLegalLinks.map((entry) => (
+                <li key={entry.href}>
+                  <Link href={entry.href}>{entry.label}</Link>
+                </li>
+              ))}
+            </ul>
           </nav>
           <a href="#main-content" data-back-to-top>
             กลับด้านบน <ArrowUp size={15} />

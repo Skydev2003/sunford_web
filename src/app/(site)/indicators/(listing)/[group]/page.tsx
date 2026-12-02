@@ -4,4 +4,5 @@ const route = categoryListingRoute("indicators");
 
 export const { generateStaticParams, generateMetadata } = route;
 
+export const instant = false;
 export default route.Page;

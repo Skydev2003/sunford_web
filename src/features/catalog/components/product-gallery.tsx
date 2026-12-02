@@ -43,7 +43,7 @@ export function ProductGallery({
               fallbackSrc={
                 (images[active] || images[0]) === primaryImage ? fallbackImage : undefined
               }
-              alt={name}
+              alt={`ภาพสินค้า ${name}`}
               fill
               sizes="(width < 64rem) 90vw, 50vw"
               preload
@@ -84,7 +84,7 @@ export function ProductGallery({
         )}
       </dialog>
       {(images.length > 1 || model) && (
-        <div className="gallery-thumbnails" aria-label="เลือกรูปสินค้า">
+        <div className="gallery-thumbnails" role="group" aria-label="เลือกรูปสินค้า">
           {model && (
             <button
               type="button"
@@ -112,7 +112,7 @@ export function ProductGallery({
                 placeholder="product"
                 src={src}
                 fallbackSrc={src === primaryImage ? fallbackImage : undefined}
-                alt={`${name} มุมที่ ${index + 1}`}
+                alt=""
                 width={76}
                 height={76}
               />

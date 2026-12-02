@@ -7,6 +7,13 @@ import {
 } from "@/features/catalog/data/catalog-overview-features";
 import { legacyScaleOverviewPaths } from "@/features/site/data/main-page-paths";
 import { getSnapshotProducts } from "@/features/content/data/catalog-snapshot";
+import { buyingGuideSlugs } from "@/features/content/data/buying-guides";
+import {
+  legacyTechnicalManualIndexes,
+  technicalManualIndex,
+  technicalManualPath,
+  technicalManualSlugs,
+} from "@/features/content/data/technical-manuals";
 import { findCatalogProduct } from "@/features/catalog/data/product-lookup";
 import { getCurrentProducts } from "@/features/catalog/server/product-repository";
 import type { Product } from "@/features/catalog/types";
@@ -17,6 +24,7 @@ const importedProductAliases = new Set(
     sourceId?.toLowerCase(),
   ]),
 );
+const guideSlugs = new Set([...technicalManualSlugs, ...buyingGuideSlugs]);
 let redirectCatalog: { products: Promise<Product[]>; expiresAt: number } | undefined;
 
 function readRedirectCatalog() {
@@ -61,6 +69,19 @@ export async function proxy(request: NextRequest) {
   }
   const path = publicPath(request.nextUrl.pathname);
   const pathname = path.toLowerCase().replace(/\/$/, "");
+  if (
+    request.nextUrl.searchParams.has("guide") &&
+    (pathname === technicalManualIndex || legacyTechnicalManualIndexes.includes(pathname))
+  ) {
+    const destination = request.nextUrl.clone();
+    const [slug, ...duplicates] = destination.searchParams.getAll("guide");
+    destination.pathname =
+      slug && duplicates.length === 0 && guideSlugs.has(slug)
+        ? technicalManualPath(slug)
+        : technicalManualIndex;
+    destination.searchParams.delete("guide");
+    return NextResponse.redirect(destination, 308);
+  }
   if (pathname === "/platforms") {
     const destination = legacyPlatformFilterHref(request.nextUrl.search);
     if (destination) return NextResponse.redirect(new URL(destination, request.url), 308);

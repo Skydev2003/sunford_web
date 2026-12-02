@@ -17,6 +17,7 @@ import {
 import { getProducts } from "@/features/catalog/server/product-repository";
 import { legacySoftwareCatalogPath } from "@/features/home/data/brand";
 import { contactPath, legacyContactPath } from "../data/contact-route";
+import { technicalManualIndex, technicalManualTitle } from "../data/technical-manuals";
 import { sectionPagePath } from "@/features/site/data/main-page-paths";
 
 export { getSnapshotProducts } from "../data/catalog-snapshot";
@@ -75,6 +76,15 @@ export async function getContentPages(): Promise<SourcePage[]> {
     }
     if (page.kind === "article")
       return publishedEditorialArticlePaths.has(normalize(page.path)) ? [page] : [];
+    if (sectionPagePath(page.path) === technicalManualIndex) {
+      return [
+        {
+          ...warehouseContentPage(page, products, false),
+          path: technicalManualIndex,
+          title: technicalManualTitle,
+        },
+      ];
+    }
     return [warehouseContentPage(page, products, false)];
   });
 }

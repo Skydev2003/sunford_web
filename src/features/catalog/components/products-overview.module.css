@@ -182,7 +182,7 @@
   padding: 28px 20px;
   text-align: center;
 }
-.heroCopy h2 {
+.heroCopy h3 {
   font-size: 32px;
   line-height: 44px;
   letter-spacing: -0.035em;
@@ -933,7 +933,7 @@
     padding: 34px;
     text-align: left;
   }
-  .heroCopy h2 {
+  .heroCopy h3 {
     font-size: 40px;
     line-height: 1.35;
   }
@@ -1160,7 +1160,7 @@
   .heroCopy {
     padding: 34px 36px;
   }
-  .heroCopy h2 {
+  .heroCopy h3 {
     font-size: 56px;
     line-height: 75px;
   }
@@ -1439,7 +1439,8 @@
   column-gap: var(--section-space-compact);
   margin-block: 0 var(--section-space-compact);
 }
-.lineupStatus {
+.lineupStatus,
+.visuallyHidden {
   position: absolute;
   width: 1px;
   height: 1px;

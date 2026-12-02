@@ -6,7 +6,7 @@ import { SectionTwoVideo } from "@/features/home/components/section-two-video";
 import { HomeMotion } from "@/features/home/components/home-motion";
 import { ProductSpotlight } from "@/features/home/components/product-spotlight";
 import { SunfordStories, SunfordVideos } from "@/features/home/components/source-showcase";
-import { ProductCatalog } from "@/features/catalog/components/product-catalog";
+import { ServerProductCatalog } from "@/features/catalog/components/server-product-catalog";
 import { CategoryFeature } from "@/features/home/components/category-feature";
 import { BrandStory } from "@/features/home/components/sections";
 import { getHomeProducts } from "@/features/home/server/home-products";
@@ -100,35 +100,17 @@ export default function Home() {
         }}
       />
       <SectionTwoVideo />
-      <Suspense fallback={null}>
-        <HomeSpotlight />
-      </Suspense>
-      {showHomepageCatalog ? (
-        <Suspense fallback={null}>
-          <HomeMotion>
-            <HomeCatalog />
-          </HomeMotion>
-        </Suspense>
-      ) : (
-        <HomeMotion>
-          <CategoryFeature />
-        </HomeMotion>
-      )}
-      <Suspense fallback={null}>
-        <HomeMotion>
-          <BrandStory />
-        </HomeMotion>
-      </Suspense>
-      <Suspense fallback={null}>
-        <HomeMotion>
-          <SunfordStories />
-        </HomeMotion>
-      </Suspense>
-      <Suspense fallback={null}>
-        <HomeMotion>
-          <SunfordVideos />
-        </HomeMotion>
-      </Suspense>
+      <HomeSpotlight />
+      <HomeMotion>{showHomepageCatalog ? <HomeCatalog /> : <CategoryFeature />}</HomeMotion>
+      <HomeMotion>
+        <BrandStory />
+      </HomeMotion>
+      <HomeMotion>
+        <SunfordStories />
+      </HomeMotion>
+      <HomeMotion>
+        <SunfordVideos />
+      </HomeMotion>
       <ScrollReveal rootId="main-content" selector="#section-two-title" />
     </main>
   );
@@ -161,7 +143,7 @@ async function HomeSpotlight() {
 
 async function HomeCatalog() {
   return (
-    <ProductCatalog
+    <ServerProductCatalog
       products={await getClientProducts()}
       copy={await getSettings("catalog", catalogDefaults)}
     />

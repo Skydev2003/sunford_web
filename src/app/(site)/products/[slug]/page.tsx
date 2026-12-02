@@ -322,11 +322,17 @@ export default async function ProductPage({
         }}
       />
       <nav aria-label="เส้นทางสินค้า" className="container">
-        <Link href={categoryPath} className="text-link back-link">
-          {breadcrumbLabel}
-        </Link>
-        <span aria-hidden="true"> › </span>
-        <span aria-current="page">{product.name}</span>
+        <ol className={styles.breadcrumb} role="list">
+          <li>
+            <Link href={categoryPath} className="text-link back-link">
+              {breadcrumbLabel}
+            </Link>
+          </li>
+          <li aria-current="page">
+            <span aria-hidden="true"> › </span>
+            {product.name}
+          </li>
+        </ol>
       </nav>
       {isScale ? (
         <ScaleProductDetail

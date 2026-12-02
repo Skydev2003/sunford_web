@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { SiteLoading } from "@/features/site/components/site-loading";
 import { connection } from "next/server";
 import { QuotationFromSelection } from "@/features/catalog/components/quotation-form";
 import { getWeighingOptions } from "@/features/content/data/weighing-options";
@@ -10,12 +8,13 @@ import { siteMenuLink } from "@/features/site/data/site-menu-labels";
 import { getSiteUrl } from "@/lib/site-url";
 
 const title = siteMenuLink("/service/quotation").label;
+export const instant = false;
 export const metadata: Metadata = {
   title,
   alternates: { canonical: getSiteUrl("/service/quotation") },
 };
 
-async function WarehouseQuotation() {
+export default async function QuotationPage() {
   await connection();
   let catalog;
   let products;
@@ -43,12 +42,4 @@ async function WarehouseQuotation() {
       : undefined,
   }));
   return <QuotationFromSelection products={products} presets={presets} />;
-}
-
-export default function QuotationPage() {
-  return (
-    <Suspense fallback={<SiteLoading label="กำลังเตรียมใบเสนอราคา…" />}>
-      <WarehouseQuotation />
-    </Suspense>
-  );
 }

@@ -4,7 +4,8 @@ test("desktop menu expands over a uniform curtain and closes with Escape", async
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/service?section=contact");
-  const links = page.locator(".desktop-nav > a");
+  await expect(page.getByRole("button", { name: "ค้นหาสินค้าและข้อมูล" })).toBeEnabled();
+  const links = page.locator(".desktop-nav > li > a");
   const backdrop = page.locator(".nav-backdrop");
   const menu = page.locator("#products-navigation-panel");
   for (const index of [0, 1, 0]) {
@@ -31,7 +32,8 @@ test("imported company, collection, software and warranty pages are available", 
   await page.goto("/about-us");
   await expect(page.locator("main")).toContainText("จุดเริ่มต้นของเรา");
   await page.goto("/collections/Smart weighing");
-  await expect(page.locator(".product-card").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/products$/);
+  await expect(page.getByRole("main").locator('a[href^="/products/"]').first()).toBeVisible();
   await page.goto("/software");
   await expect(
     page.getByRole("main").getByRole("heading", { name: "SUNFORD RLS1100" }),
@@ -42,20 +44,28 @@ test("imported company, collection, software and warranty pages are available", 
     page.getByRole("main").getByRole("link", { name: "ติดต่อฝ่ายบริการ" }),
   ).toHaveAttribute("href", "/service?section=contact");
   await page.goto("/service/warranty/register");
-  await expect(page.getByRole("link", { name: "เปิดแบบฟอร์ม Sunford" })).toHaveAttribute(
+  const warranty = page.getByRole("navigation", { name: "ข้อมูลการรับประกัน" });
+  await expect(warranty.getByRole("link", { name: "ติดต่อฝ่ายบริการ" })).toHaveAttribute(
     "href",
-    "https://www.sunford.co/warranty/register",
+    "/service?section=contact",
+  );
+  await expect(warranty.getByRole("link", { name: "อ่านนโยบายการรับประกัน" })).toHaveAttribute(
+    "href",
+    "/service/warranty/policy",
   );
 });
 
-test("full product details keep original specifications and gallery images", async ({ page }) => {
+test("product details expose Warehouse specifications and the gallery can zoom", async ({
+  page,
+}) => {
   await page.goto("/products/wps10ks");
-  await expect(page.locator(".spec-list")).toContainText("10 กิโลกรัม");
-  await expect(page.locator(".product-information")).toContainText("IP67");
-  const thumbnails = page.getByRole("button", { name: /ดูรูป WPS10KS มุมที่/ });
-  expect(await thumbnails.count()).toBeGreaterThan(1);
-  await thumbnails.first().click();
-  await expect(thumbnails.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "รายละเอียดเครื่องชั่ง" })).toContainText(
+    "10 กิโลกรัม",
+  );
+  await expect(page.getByRole("region", { name: "ขนาดและวัสดุ" })).toContainText("SUS304");
+  await expect(page.getByRole("img", { name: "ภาพสินค้า WPS10KS" })).toBeVisible();
+  await page.getByRole("button", { name: "ขยายรูป WPS10KS" }).click();
+  await expect(page.getByRole("dialog", { name: "ภาพขยาย WPS10KS" })).toBeVisible();
 });
 
 test("directory searches public content and mobile content pages do not overflow", async ({

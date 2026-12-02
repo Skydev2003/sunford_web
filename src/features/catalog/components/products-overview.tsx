@@ -8,10 +8,10 @@ import { getPrimaryNavigationItems } from "@/features/site/data/primary-navigati
 
 import {
   Suspense,
-  use,
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -58,9 +58,12 @@ import type { ProductCategory } from "../data/mock-categories";
 import { platformSubcategoryDefinitions } from "../data/platform-subcategory-definitions";
 import { sunford } from "@/features/home/data/brand";
 import { solutionImages } from "@/features/home/data/business-solutions";
-import { selectComponentShowcase } from "../data/component-showcase";
-import { ProductCardCaption } from "./product-card-caption";
-import { catalogProductPhoto } from "./catalog-product-card";
+import {
+  catalogProductPhoto,
+  filterOverviewLineup,
+  getOverviewLineup,
+} from "../data/overview-lineup";
+import { OverviewLineupCard } from "./overview-lineup-card";
 import { ProductCategoryMock } from "./product-category-mock";
 import { SegmentedFilter } from "./segmented-filter";
 import { prepareRailImages, ProductsIndexRail } from "./products-index-rail";
@@ -354,16 +357,6 @@ function FinderQuerySync({
   return null;
 }
 
-function OverviewFeatureResults({
-  feature,
-  children,
-}: {
-  feature?: Promise<OverviewFeature | undefined>;
-  children: (value?: OverviewFeature) => ReactNode;
-}) {
-  return children(feature ? use(feature) : undefined);
-}
-
 function OverviewFeatureBadge({
   overviewFeature,
   href,
@@ -402,17 +395,19 @@ function OverviewFeatureBadge({
   );
 }
 
+// ฝั่ง Client ดูแลการค้นหาและเปรียบเทียบ โดยหน้า /products ส่งเนื้อหาร้านมาทาง indexContent
 export function ProductsOverview({
   products,
   categories,
   cardNames,
   navigation,
   readySubcategoryHrefs,
-  stories,
-  services,
-  accordion,
+  stories = [],
+  services = [],
+  accordion = [],
   categoryId,
   indexContent,
+  initialLineup,
   primaryLineupId,
   listingFilters,
   listingHref,
@@ -424,15 +419,16 @@ export function ProductsOverview({
   cardNames: Record<string, string>;
   navigation: NavigationItem[];
   readySubcategoryHrefs: readonly string[];
-  stories: Story[];
-  services: Service[];
-  accordion: AccordionItem[];
+  stories?: Story[];
+  services?: Service[];
+  accordion?: AccordionItem[];
   categoryId?: string;
   indexContent?: ReactNode;
+  initialLineup?: ReactNode;
   primaryLineupId?: string;
   listingFilters?: ReactNode;
   listingHref?: string;
-  overviewFeature?: Promise<OverviewFeature | undefined>;
+  overviewFeature?: OverviewFeature;
   heading?: string;
 }) {
   const router = useRouter();
@@ -544,6 +540,7 @@ export function ProductsOverview({
   const [heroVisible, setHeroVisible] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [chapterEdges, setChapterEdges] = useState({ start: true, end: true });
+  const lineupSection = useRef<HTMLElement>(null);
   const heroTrack = useRef<HTMLUListElement>(null);
   const chapterTrack = useRef<HTMLUListElement>(null);
   const matchServiceCardHeight = useCallback((card: HTMLLIElement | null) => {
@@ -561,34 +558,29 @@ export function ProductsOverview({
   }, []);
   const reducedMotion = useSyncExternalStore(subscribeMotion, readMotion, serverMotion);
   const overlayHost = useCatalogOverlayHost();
-  const componentPhotos = new Map(
-    (categoryId === "indicators" || categoryId === "platforms"
-      ? selectComponentShowcase(products)
-      : []
-    ).map(({ product, photo }) => [product.id, photo]),
-  );
-  const hasLineupPhoto = (product: ClientProduct) =>
-    Boolean(
-      categoryLineup
-        ? catalogProductPhoto(product) || product.fallbackImage || componentPhotos.has(product.id)
-        : product.image,
-    );
-  const picturedProducts = products.filter(hasLineupPhoto);
-  const featuredFirst = [
-    ...picturedProducts.filter((product) => product.featured),
-    ...picturedProducts.filter((product) => !product.featured),
-  ];
-  const lineup = categoryLineup
-    ? [...featuredFirst, ...products.filter((product) => !hasLineupPhoto(product))]
-    : featuredFirst.slice(0, 6);
-  const placementProducts = selectedGroup ? new Set(selectedGroup.productIds) : null;
-  const materialProducts = selectedMaterial ? new Set(selectedMaterial.productIds) : null;
-  const matchingLineup = lineup.filter(
-    ({ id }) =>
-      (!placementProducts || placementProducts.has(id)) &&
-      (!materialProducts || materialProducts.has(id)),
+  const { componentPhotos, featuredFirst, lineup } = getOverviewLineup(
+    products,
+    categoryLineup,
+    categoryId,
   );
   const filterBaseHref = listingHref ?? categoryHref;
+  const lineupProducts = filterOverviewLineup(
+    lineup,
+    selectedGroup?.productIds,
+    selectedMaterial?.productIds,
+    overviewFeature?.productIds,
+  );
+  const firstLineupProduct = lineupProducts[0]?.id;
+  const useInitialLineup =
+    initialLineup !== undefined && !selectedGroup && !selectedMaterial && lineupRevision === 0;
+  useLayoutEffect(() => {
+    if (!categoryLineup) return;
+    const card = lineupSection.current?.querySelector<HTMLLIElement>("#products-lineup > li");
+    return card ? matchServiceCardHeight(card) : undefined;
+  }, [categoryLineup, firstLineupProduct, lineupRevision, matchServiceCardHeight]);
+  const featureBadge = overviewFeature && filterBaseHref && (
+    <OverviewFeatureBadge overviewFeature={overviewFeature} href={filterBaseHref} />
+  );
   const hasFeaturedGallery = scales && featuredFirst.length > 0;
   const heroes = hasFeaturedGallery ? featuredFirst.slice(0, 2) : [];
   const playing =
@@ -831,7 +823,7 @@ export function ProductsOverview({
     );
   });
 
-  const accordionSection = (
+  const accordionSection = accordion.length > 0 && (
     <section
       className={`${styles.section} ${styles.accordionSection}`}
       aria-labelledby="products-accordion-title"
@@ -935,64 +927,6 @@ export function ProductsOverview({
       )}
     </section>
   );
-
-  function renderLineupProduct(product: ClientProduct, index: number) {
-    const componentPhoto = componentPhotos.get(product.id);
-    const photo = catalogProductPhoto(product) || componentPhoto;
-    const fallbackPhoto = componentPhoto || product.fallbackImage;
-    const name = cardNames[product.id] ?? product.name;
-    return (
-      <li
-        key={product.id}
-        ref={usesEditorialLayout && index === 0 ? matchServiceCardHeight : undefined}
-        className={styles.productTile}
-        data-scroll-reveal={usesEditorialLayout ? "shelf" : undefined}
-        data-scroll-reveal-order={usesEditorialLayout ? index % 4 : undefined}
-      >
-        <Link
-          href={`/products/${product.slug}`}
-          prefetch
-          className={styles.lineupLink}
-          aria-label={`ดูรายละเอียด ${name}`}
-        >
-          <div className={styles.lineupArt}>
-            {categoryLineup && !photo && !fallbackPhoto ? (
-              <span className={styles.lineupPlaceholder}>ยังไม่มีภาพสินค้า</span>
-            ) : (
-              <>
-                <ProductImage
-                  placeholder="product"
-                  progressive
-                  eager={usesEditorialLayout && lineupRevision === 0 && index < 4}
-                  prioritize={!usesEditorialLayout && lineupRevision === 0 && index < 6}
-                  src={photo}
-                  fallbackSrc={fallbackPhoto}
-                  alt={`SUNFORD ${name}`}
-                  fill
-                  sizes={
-                    usesEditorialLayout
-                      ? "(min-width: 67.5rem) calc((50vw + 27rem) / 3.75), (min-width: 64rem) max(16rem, calc((100vw - 6.75rem) / 3.75)), (min-width: 48rem) clamp(16rem, 34vw, 21rem), min(76vw, 18rem)"
-                      : "(max-width: 736px) min(calc(100vw - 60px), 309px), 313px"
-                  }
-                />
-                {categoryLineup && (
-                  <span className={`${styles.lineupPlaceholder} ${styles.lineupError}`}>
-                    ยังไม่มีภาพสินค้า
-                  </span>
-                )}
-              </>
-            )}
-          </div>
-          <ProductCardCaption
-            className={styles.lineupCopy}
-            name={name}
-            highlight={product.highlight}
-            price={product.price}
-          />
-        </Link>
-      </li>
-    );
-  }
 
   return (
     <div
@@ -1122,9 +1056,12 @@ export function ProductsOverview({
             {hasFeaturedGallery && (
               <section
                 className={styles.priority}
-                aria-label="สินค้าเด่น SUNFORD"
+                aria-labelledby="catalog-featured-products-title"
                 data-overview-section="hero"
               >
+                <h2 id="catalog-featured-products-title" className={styles.visuallyHidden}>
+                  สินค้าเด่น SUNFORD
+                </h2>
                 <ul
                   ref={heroTrack}
                   className={styles.heroTrack}
@@ -1159,7 +1096,7 @@ export function ProductsOverview({
                       >
                         <div className={styles.heroCopy}>
                           <div>
-                            <h2>{cardNames[product.id] ?? product.name}</h2>
+                            <h3>{cardNames[product.id] ?? product.name}</h3>
                           </div>
                           <div className={styles.heroActions}>
                             <Link
@@ -1270,6 +1207,7 @@ export function ProductsOverview({
 
             <section
               id={primaryResultsId}
+              ref={lineupSection}
               className={`${styles.section} ${styles.paper} ${styles.lineup}`}
               aria-labelledby="products-lineup-title"
               data-overview-section="lineup"
@@ -1294,119 +1232,94 @@ export function ProductsOverview({
                   </button>
                 )}
               </div>
-              <Suspense
-                fallback={
-                  <p className={styles.lineupStatus} role="status">
-                    กำลังโหลดรายการสินค้า…
-                  </p>
-                }
+              {indicators && featureBadge}
+              {listingFilters}
+              {!indicators && featureBadge}
+              {showChapterFilters && (
+                <div className={styles.lineupFilters} role="group" aria-label="กรองผลิตภัณฑ์">
+                  <SegmentedFilter value={selectedGroup?.id ?? "all"}>
+                    <button
+                      type="button"
+                      aria-pressed={!selectedGroup}
+                      aria-controls="products-lineup"
+                      disabled={!hydrated}
+                      onClick={() => selectLineupFilter(null)}
+                    >
+                      ทุกผลิตภัณฑ์
+                    </button>
+                    {chapterItems.map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        aria-pressed={selectedGroup?.id === item.id}
+                        aria-controls="products-lineup"
+                        disabled={!hydrated || item.disabled}
+                        onClick={() => selectLineupFilter(item.id)}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </SegmentedFilter>
+                </div>
+              )}
+              {materialOptions.length > 0 && (
+                <div className={styles.lineupFilters} role="group" aria-label="กรองตามวัสดุ">
+                  <SegmentedFilter value={selectedMaterial?.id ?? "all"}>
+                    <button
+                      type="button"
+                      aria-pressed={!selectedMaterial}
+                      aria-controls="products-lineup"
+                      disabled={!hydrated}
+                      onClick={() => selectLineupFilter(null, null)}
+                    >
+                      ทุกวัสดุ
+                    </button>
+                    {materialOptions.map(({ id, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={selectedMaterial?.id === id}
+                        aria-controls="products-lineup"
+                        disabled={!hydrated}
+                        onClick={() => selectLineupFilter(null, id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </SegmentedFilter>
+                </div>
+              )}
+              {categoryLineup && (
+                <p className={styles.lineupStatus} role="status">
+                  {lineupProducts.length > 0
+                    ? `${lineupProducts.length} รุ่น`
+                    : "ยังไม่มีรุ่นสินค้าในกลุ่มนี้"}
+                </p>
+              )}
+              <Gallery
+                key={lineupRevision}
+                id="products-lineup"
+                label="เลื่อนผลิตภัณฑ์"
+                returnKey={railScope && `${railScope}.lineup.${lineupRevision}`}
+                prepareImages
               >
-                <OverviewFeatureResults feature={overviewFeature}>
-                  {(feature) => {
-                    const selectedIds = feature && new Set(feature.productIds);
-                    const shownModels = new Set<string>();
-                    const lineupProducts = matchingLineup.filter(({ id, slug }) => {
-                      if ((selectedIds && !selectedIds.has(id)) || shownModels.has(slug))
-                        return false;
-                      shownModels.add(slug);
-                      return true;
-                    });
-                    const featureBadge = feature && filterBaseHref && (
-                      <OverviewFeatureBadge overviewFeature={feature} href={filterBaseHref} />
-                    );
-                    return (
-                      <>
-                        {indicators && featureBadge}
-                        {listingFilters}
-                        {!indicators && featureBadge}
-                        {showChapterFilters && (
-                          <div
-                            className={styles.lineupFilters}
-                            role="group"
-                            aria-label="กรองผลิตภัณฑ์"
-                          >
-                            <SegmentedFilter value={selectedGroup?.id ?? "all"}>
-                              <button
-                                type="button"
-                                aria-pressed={!selectedGroup}
-                                aria-controls="products-lineup"
-                                disabled={!hydrated}
-                                onClick={() => selectLineupFilter(null)}
-                              >
-                                ทุกผลิตภัณฑ์
-                              </button>
-                              {chapterItems.map((item) => (
-                                <button
-                                  type="button"
-                                  key={item.id}
-                                  aria-pressed={selectedGroup?.id === item.id}
-                                  aria-controls="products-lineup"
-                                  disabled={!hydrated || item.disabled}
-                                  onClick={() => selectLineupFilter(item.id)}
-                                >
-                                  {item.label}
-                                </button>
-                              ))}
-                            </SegmentedFilter>
-                          </div>
-                        )}
-                        {materialOptions.length > 0 && (
-                          <div
-                            className={styles.lineupFilters}
-                            role="group"
-                            aria-label="กรองตามวัสดุ"
-                          >
-                            <SegmentedFilter value={selectedMaterial?.id ?? "all"}>
-                              <button
-                                type="button"
-                                aria-pressed={!selectedMaterial}
-                                aria-controls="products-lineup"
-                                disabled={!hydrated}
-                                onClick={() => selectLineupFilter(null, null)}
-                              >
-                                ทุกวัสดุ
-                              </button>
-                              {materialOptions.map(({ id, label }) => (
-                                <button
-                                  key={id}
-                                  type="button"
-                                  aria-pressed={selectedMaterial?.id === id}
-                                  aria-controls="products-lineup"
-                                  disabled={!hydrated}
-                                  onClick={() => selectLineupFilter(null, id)}
-                                >
-                                  {label}
-                                </button>
-                              ))}
-                            </SegmentedFilter>
-                          </div>
-                        )}
-                        {categoryLineup && (
-                          <p className={styles.lineupStatus} role="status">
-                            {lineupProducts.length > 0
-                              ? `${lineupProducts.length} รุ่น`
-                              : "ยังไม่มีรุ่นสินค้าในกลุ่มนี้"}
-                          </p>
-                        )}
-                        <Gallery
-                          key={lineupRevision}
-                          id="products-lineup"
-                          label="เลื่อนผลิตภัณฑ์"
-                          returnKey={railScope && `${railScope}.lineup.${lineupRevision}`}
-                          prepareImages
-                        >
-                          {lineupProducts.length === 0 && categoryLineup && (
-                            <li className={styles.lineupEmpty}>ยังไม่มีรุ่นสินค้าในกลุ่มนี้</li>
-                          )}
-                          {lineupProducts.map((product, index) =>
-                            renderLineupProduct(product, index),
-                          )}
-                        </Gallery>
-                      </>
-                    );
-                  }}
-                </OverviewFeatureResults>
-              </Suspense>
+                {lineupProducts.length === 0 && categoryLineup && (
+                  <li className={styles.lineupEmpty}>ยังไม่มีรุ่นสินค้าในกลุ่มนี้</li>
+                )}
+                {useInitialLineup
+                  ? initialLineup
+                  : lineupProducts.map((product, index) => (
+                      <OverviewLineupCard
+                        key={product.id}
+                        product={product}
+                        name={cardNames[product.id] ?? product.name}
+                        index={index}
+                        categoryLineup={categoryLineup}
+                        componentPhoto={componentPhotos.get(product.id)}
+                        initial={lineupRevision === 0}
+                      />
+                    ))}
+              </Gallery>
             </section>
 
             {usesEditorialLayout && accordionSection}

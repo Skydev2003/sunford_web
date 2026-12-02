@@ -24,7 +24,10 @@ for (const viewport of [
       await expect(hero.locator("h1")).toBeVisible({ timeout: 500 });
       await expect(hero.locator("p")).toBeVisible();
       await expect(hero.locator("video[src], video source")).toHaveCount(0);
-      await expect(page.getByRole("link", { name: "SUNFORD หน้าแรก", exact: true })).toBeVisible();
+      const navigation = page.getByRole("navigation", { name: "เมนูหลัก SUNFORD" });
+      await expect(
+        navigation.getByRole("link", { name: "SUNFORD หน้าแรก", exact: true }),
+      ).toBeVisible();
       const cta = hero.getByRole("link", { name: "ปรึกษาผู้เชี่ยวชาญ" });
       await expect(cta).toBeVisible();
       expect(

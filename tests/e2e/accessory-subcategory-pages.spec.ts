@@ -46,7 +46,7 @@ async function verifyListing(page: Page, request: APIRequestContext, id: string,
   await expect(page.locator(":is(.site-header,[data-products-header]):visible")).toHaveCount(1);
   await expect(page.locator(".site-footer:visible")).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  return { main, models };
+  return { main, models, publishedCount: source.productIds.length };
 }
 
 for (const width of [390, 1440]) {
@@ -83,7 +83,12 @@ for (const definition of pages) {
     request,
     context,
   }) => {
-    const { main, models } = await verifyListing(page, request, definition.id, definition.href);
+    const { main, models, publishedCount } = await verifyListing(
+      page,
+      request,
+      definition.id,
+      definition.href,
+    );
     const search = main.getByRole("textbox", { name: "ค้นหารุ่นสินค้า" });
     await search.fill("not-a-model");
     await expect(main.getByRole("heading", { name: "ยังไม่พบสินค้าที่คุณค้นหา" })).toBeVisible();
@@ -92,11 +97,11 @@ for (const definition of pages) {
     await expect(main.getByRole("button", { name: "สินค้าแนะนำ", exact: true })).toHaveCount(0);
     await expect(main.getByRole("group", { name: "รูปแบบรายการสินค้า" })).toHaveCount(0);
     await expect(main.getByRole("button", { name: /แสดงแบบรายการ|แสดงแบบตาราง/ })).toHaveCount(0);
-    if (definition.id === "accessory-cables") {
-      await expect(main.locator("article[data-mock-product]")).toHaveCount(3);
-      await expect(main.locator("article :is(a,button)")).toHaveCount(0);
+    if (publishedCount === 0) {
+      await expect(main.locator("article[data-mock-product]")).toHaveCount(models.length);
+      await expect(main.locator("#mock-product-results article :is(a,button)")).toHaveCount(0);
       await main.getByRole("button", { name: "เลือกสินค้าเพื่อเปรียบเทียบ", exact: true }).click();
-      await expect(main.locator("article button")).toHaveCount(0);
+      await expect(main.locator("#mock-product-results article button")).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "ดูการเปรียบเทียบ", exact: true }),
       ).toBeDisabled();
@@ -106,13 +111,21 @@ for (const definition of pages) {
     const href = (await detail.getAttribute("href"))!;
     expect(href).toContain(`?from=${definition.returnContext}`);
     await detail.click();
-    await page.getByRole("link", { name: `กลับรายการ${definition.title}`, exact: true }).click();
+    const overview = page.getByRole("region", { name: "ภาพรวมสินค้า" });
+    const back = overview.getByRole("link", { name: "กลับหน้าก่อนหน้า", exact: true });
+    await expect(back).toHaveAttribute("href", definition.href);
+    await back.click();
     await expect(page).toHaveURL(new URL(definition.href, page.url()).href);
     const tab = await context.newPage();
     await tab.goto(href);
-    await expect(tab.locator(".back-link")).toHaveAttribute("href", definition.href);
+    const directOverview = tab.getByRole("region", { name: "ภาพรวมสินค้า" });
+    await expect(
+      directOverview.getByRole("link", { name: `กลับรายการ${definition.title}`, exact: true }),
+    ).toHaveAttribute("href", definition.href);
     await tab.goto(href.split("?")[0]);
-    await expect(tab.locator(".back-link")).toHaveAttribute("href", "/products");
+    await expect(
+      directOverview.getByRole("link", { name: "ผลิตภัณฑ์ทั้งหมด", exact: true }),
+    ).toHaveAttribute("href", "/products");
     await tab.close();
     await main.getByRole("button", { name: "เลือกสินค้าเพื่อเปรียบเทียบ", exact: true }).click();
     const controls = main.locator("article[data-model-only] button");

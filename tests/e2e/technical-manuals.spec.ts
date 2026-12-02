@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const index = "/service/technical-specification";
-const guideRoot = `${index}/guides`;
+const index = "/guides";
 const slugs = [
   "basic-usage",
   "lifestyle",
@@ -16,7 +15,7 @@ const slugs = [
 for (const width of [390, 1440]) {
   test(`technical manuals switch in the same reading pane at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(index);
+    await page.goto(`${index}/basic-usage`);
     const main = page.getByRole("main");
     const article = main.locator("#guide-content");
     const heading = article.getByRole("heading", { level: 1 });
@@ -25,7 +24,7 @@ for (const width of [390, 1440]) {
     const sidebar = main.getByRole("navigation", { name: "บทและคู่มือ" });
     const usage = sidebar.getByText("คู่มือการใช้งาน", { exact: true });
     const installation = sidebar.getByText("คู่มือติดตั้งและไฟล์ประกอบ", { exact: true });
-    const usageLinks = sidebar.getByRole("link");
+    const usageLinks = sidebar.locator("li a:visible");
     await expect(usageLinks).toHaveText([
       "การใช้งานและการดูแลรักษาเครื่องชั่ง",
       "ครัวเรือนและบุคคล",
@@ -35,16 +34,16 @@ for (const width of [390, 1440]) {
     ]);
     expect(
       await usageLinks.evaluateAll((items) => items.map((item) => item.getAttribute("href"))),
-    ).toEqual(slugs.slice(0, 5).map((slug) => `${index}?guide=${slug}#guide-content`));
+    ).toEqual(slugs.slice(0, 5).map((slug) => `${index}/${slug}#guide-content`));
     await page.evaluate(() => (document.documentElement.dataset.guidebookDocument = "original"));
     await installation.click();
     expect(
       await sidebar
-        .getByRole("link")
+        .locator("li a:visible")
         .evaluateAll((items) => items.map((item) => item.getAttribute("href"))),
-    ).toEqual(slugs.map((slug) => `${index}?guide=${slug}#guide-content`));
+    ).toEqual(slugs.map((slug) => `${index}/${slug}#guide-content`));
     await sidebar.getByRole("link", { name: /RLS1100/ }).click();
-    await expect(page).toHaveURL(`${index}?guide=rls1100#guide-content`);
+    await expect(page).toHaveURL(`${index}/rls1100#guide-content`);
     await expect(heading).toContainText(/RLS\s*1100/i);
     await expect(page.locator("html")).toHaveAttribute("data-guidebook-document", "original");
     expect(page.context().pages()).toEqual([page]);
@@ -59,7 +58,7 @@ for (const width of [390, 1440]) {
       const link = article.locator(`a[href="/downloads/manuals/${file}"]`).first();
       const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
       expect(download.suggestedFilename()).toBe(file);
-      await expect(page).toHaveURL(`${index}?guide=rls1100#guide-content`);
+      await expect(page).toHaveURL(`${index}/rls1100#guide-content`);
     }
     if (width === 1440) {
       const outline = main.getByRole("navigation", { name: "ในหน้านี้" });
@@ -76,6 +75,7 @@ for (const width of [390, 1440]) {
     if (!(await industrial.isVisible())) await usage.click();
     await industrial.click();
     await expect(heading).toContainText("อุตสาหกรรม");
+    if (!(await sidebar.isVisible())) await main.getByText("สารบัญคู่มือ", { exact: true }).click();
     await expect(industrial).toHaveAttribute("aria-current", "page");
     await expect(article.getByRole("table").first()).toBeVisible();
     await page.goBack();
@@ -101,15 +101,23 @@ test("legacy manual paths redirect locally and unknown guides are not indexed", 
     ["/support/Technical-assistance/ไลฟ์สไตล์", "lifestyle"],
     ["/software/download/sunford-lp50-label-printer/settings", "lp50"],
     ["/software/download/sunford-pos-smart-retail/sql-server-settings", "sql-server"],
+    ["/service/technical-specification/guides/basic-usage", "basic-usage"],
   ]) {
     const redirect = await request.get(`${oldPath}?ref=legacy`, { maxRedirects: 0 });
     expect(redirect.status()).toBe(308);
-    expect(redirect.headers().location).toBe(`${guideRoot}/${slug}?ref=legacy`);
+    expect(redirect.headers().location).toBe(`${index}/${slug}?ref=legacy`);
     const res = await page.goto(oldPath);
     expect(res?.ok()).toBe(true);
-    await expect(page).toHaveURL(`${guideRoot}/${slug}`);
+    await expect(page).toHaveURL(`${index}/${slug}`);
   }
-  await page.goto(`${guideRoot}/unknown-manual`);
+  const selected = await request.get("/service/technical-specification?guide=lp50&ref=legacy", {
+    maxRedirects: 0,
+  });
+  expect(selected.status()).toBe(308);
+  const target = new URL(selected.headers().location, selected.url());
+  expect(target.pathname + target.search).toBe(`${index}/lp50?ref=legacy`);
+
+  await page.goto(`${index}/unknown-manual`);
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { name: "ยังไม่พบหน้าที่คุณกำลังมองหา" })).toBeVisible();
   await expect(main.getByRole("article")).toHaveCount(0);

@@ -62,11 +62,17 @@ export function ProductSubcategoryShell({
           <Link href={sunford.contact}>ให้เราช่วยเลือก ›</Link>
         </div>
         <nav className={`${overview.sectionInner} ${styles.breadcrumb}`} aria-label="เส้นทางนำทาง">
-          <Link href="/products">ผลิตภัณฑ์ทั้งหมด</Link>
-          <Link href={productCategoryPath(categoryId)}>{categoryLabel}</Link>
-          <span aria-current="page">
-            {scales ? definition.title : definition.label.replace(/^เครื่องชั่ง/, "")}
-          </span>
+          <ol role="list">
+            <li>
+              <Link href="/products">ผลิตภัณฑ์ทั้งหมด</Link>
+            </li>
+            <li>
+              <Link href={productCategoryPath(categoryId)}>{categoryLabel}</Link>
+            </li>
+            <li aria-current="page">
+              {scales ? definition.title : definition.label.replace(/^เครื่องชั่ง/, "")}
+            </li>
+          </ol>
         </nav>
         <header className={`${overview.sectionInner} ${styles.listingHeader}`}>
           <h1 id={titleId}>

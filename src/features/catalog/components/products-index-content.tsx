@@ -41,6 +41,7 @@ const showcaseHeadings: Partial<Record<string, { lead: string; detail: string }>
   accessories: { lead: "เที่ยงตรง", detail: "ทั้งอุตสาหกรรมและงานวิเคราะห์" },
 };
 
+// ฝั่ง Server สร้างหัวข้อร้าน การ์ดหมวด และลิงก์จากข้อมูลที่ page.tsx ส่งมา
 export function ProductsIndexContent({
   products,
   categories,
@@ -75,6 +76,7 @@ export function ProductsIndexContent({
       </header>
       <nav className={styles.categoryNav} aria-label="เลือกหมวดผลิตภัณฑ์">
         <ProductsIndexRail id="products-categories" label="หมวดผลิตภัณฑ์" categoryRail>
+          {/* Server สร้างรายการ <li> ตรงนี้ แล้วส่งให้แถบเลื่อนฝั่ง Client ผ่าน children */}
           {sections.map(({ id, label, photo }) => {
             const familyImage = categoryFamilies.has(id)
               ? `/images/products/category-families/${id}.webp`

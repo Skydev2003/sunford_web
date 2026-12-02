@@ -1,40 +1,28 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-export function FooterNavigationGroup({
-  label,
-  links,
-}: {
-  label: string;
-  links: readonly { href: string; label: string }[];
-}) {
+export function FooterNavigationGroup({ label, children }: { label: string; children: ReactNode }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const details = detailsRef.current;
     const summary = summaryRef.current;
     if (!details || !summary || typeof window.matchMedia !== "function") return;
     const desktop = window.matchMedia("(min-width: 40rem)");
-    const sync = (fromChange: boolean) => {
-      if (desktop.matches) {
-        details.open = true;
-        summary.tabIndex = -1;
-      } else {
-        if (fromChange) details.open = false;
-        summary.removeAttribute("tabindex");
-      }
+    const sync = () => {
+      details.open = desktop.matches;
+      if (desktop.matches) summary.tabIndex = -1;
+      else summary.removeAttribute("tabindex");
     };
-    sync(false);
-    const onChange = () => sync(true);
-    desktop.addEventListener("change", onChange);
-    return () => desktop.removeEventListener("change", onChange);
+    sync();
+    desktop.addEventListener("change", sync);
+    return () => desktop.removeEventListener("change", sync);
   }, []);
 
   return (
-    <details ref={detailsRef} className="footer-group" data-return-scope={`footer-${label}`}>
+    <details open ref={detailsRef} className="footer-group" data-return-scope={`footer-${label}`}>
       <summary
         ref={summaryRef}
         className="footer-group-summary"
@@ -44,13 +32,7 @@ export function FooterNavigationGroup({
       >
         {label}
       </summary>
-      <nav className="footer-links" aria-label={label}>
-        {links.map((entry) => (
-          <Link key={entry.href} href={entry.href}>
-            {entry.label}
-          </Link>
-        ))}
-      </nav>
+      {children}
     </details>
   );
 }

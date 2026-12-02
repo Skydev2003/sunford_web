@@ -12,7 +12,11 @@ import { mesPaths } from "@/features/content/data/mes-paths";
 import { softwareDownloadTopics } from "@/features/content/data/software-downloads";
 import { softwareSupportPages } from "@/features/content/data/software-support";
 import { solutionDetails } from "@/features/content/data/solution-details";
-import { technicalManualPath } from "@/features/content/data/technical-manuals";
+import { buyingGuideSlugs } from "@/features/content/data/buying-guides";
+import {
+  technicalManualIndex,
+  technicalManualPath,
+} from "@/features/content/data/technical-manuals";
 import { technicalManuals } from "@/features/content/server/technical-manuals";
 import { sectionPagePath } from "@/features/site/data/main-page-paths";
 import { getSitemapOrigin } from "@/lib/site-url";
@@ -37,7 +41,7 @@ const publicPages = [
   "/service/cancel-and-return/policy",
   "/service/quotation",
   "/service/technical-assistance",
-  "/service/technical-specification",
+  technicalManualIndex,
   "/service/warranty/policy",
   "/software",
   "/support/accessory",
@@ -69,6 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...softwareSupportPages.map(({ slug }) => `/software/download/${slug}`),
     ...Array.from(publishedEditorialArticlePaths, sectionPagePath),
     ...technicalManuals.map(({ slug }) => technicalManualPath(slug)),
+    ...buyingGuideSlugs.map(technicalManualPath),
     ...products.flatMap(({ slug }) => (isIndexableProductSlug(slug) ? [`/products/${slug}`] : [])),
   ]);
   return [...paths].map((path) => ({

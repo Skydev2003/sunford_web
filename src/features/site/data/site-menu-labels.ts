@@ -1,4 +1,8 @@
 import { contactPath } from "@/features/content/data/contact-route";
+import {
+  technicalManualIndex,
+  technicalManualTitle,
+} from "@/features/content/data/technical-manuals";
 import { scaleSpecBuilderPath } from "@/features/catalog/data/scale-spec-builder-path";
 import { platformSpecBuilderPath } from "@/features/catalog/data/platform-spec-builder-path";
 
@@ -38,7 +42,7 @@ const labels = {
   [platformSpecBuilderPath]: "จัดสเปค",
   "/service": "บริการ",
   "/service/quotation": "ขอใบเสนอราคา",
-  "/service/technical-specification": "คู่มือและสเปก",
+  [technicalManualIndex]: technicalManualTitle,
   "/software": "ดาวน์โหลดซอฟต์แวร์",
   "/software/retail": "ดาวน์โหลดซอฟต์แวร์ POS",
   [contactPath]: "ติดต่อเรา",

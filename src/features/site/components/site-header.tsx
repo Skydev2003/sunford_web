@@ -1,4 +1,5 @@
 import { PrimaryNavigation } from "@/components/layout/primary-navigation";
+import { PrimaryNavigationLinks } from "@/components/layout/primary-navigation-links";
 import { getNavbarListingFeatures } from "@/features/catalog/server/navbar-listing-features";
 import { getSettings } from "../server/documents";
 import {
@@ -7,7 +8,10 @@ import {
   resolveNavigationItems,
 } from "../data/navigation";
 import { defaultSite } from "../data/settings";
-import { getDisabledNavigationDestinations } from "../data/primary-navigation";
+import {
+  getDisabledNavigationDestinations,
+  getHeaderNavigationItems,
+} from "../data/primary-navigation";
 import { getProductNavigationCategories } from "@/features/catalog/server/product-repository";
 
 export async function SiteHeader() {
@@ -17,10 +21,13 @@ export async function SiteHeader() {
     getProductNavigationCategories().catch(() => ({})),
   ]);
   const items = resolveNavigationItems(navigation.items);
+  const headerNavigation = getHeaderNavigationItems(items);
   const disabledHrefs = [...getDisabledNavigationDestinations(items)];
   return (
     <PrimaryNavigation
-      navigation={items}
+      headerNavigation={headerNavigation}
+      desktopLinks={<PrimaryNavigationLinks items={headerNavigation} />}
+      mobileLinks={<PrimaryNavigationLinks items={headerNavigation} mobile />}
       site={site}
       productCategories={productCategories}
       listingFeatures={getNavbarListingFeatures(disabledHrefs).catch(() => ({}))}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Suspense,
+  createContext,
+  useContext,
   use,
   useCallback,
   useEffect,
@@ -19,7 +21,6 @@ import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ShopIcon } from "./shop-icon";
 import { useHeaderSurface } from "./use-header-surface";
-import { getHeaderNavigationItems } from "@/features/site/data/primary-navigation";
 import { catalogSubmenuDestination } from "@/features/catalog/data/catalog-submenu-destinations";
 import { platformIndicatorsPath } from "@/features/catalog/data/catalog-overview-features";
 import type { NavbarListingFeatures } from "@/features/catalog/data/navbar-listing-features";
@@ -30,6 +31,79 @@ const subscribe = () => () => {};
 const desktopNavigationQuery = "(min-width: 64rem) and (hover: hover) and (pointer: fine)";
 const hasSubmenu = (item: NavigationItem) =>
   item.links.length > 0 || item.groups?.some((group) => group.links.length > 0);
+
+const PrimaryNavigationContext = createContext<{
+  hydrated: boolean;
+  activeIndex: number | null;
+  hasMenu: (index: number) => boolean;
+  current: (href: string) => "page" | "location" | undefined;
+  move: (index: number, trigger: HTMLElement) => void;
+  leave: (trigger: HTMLElement) => void;
+  focus: (index: number, trigger: HTMLElement) => void;
+  openWithKeyboard: (index: number) => void;
+  openMobileSubmenu: (index: number) => void;
+  activate: (event: MouseEvent<HTMLAnchorElement>) => void;
+} | null>(null);
+
+export function PrimaryNavigationLink({
+  href,
+  index,
+  mobile,
+  children,
+}: {
+  href: string;
+  index: number;
+  mobile: boolean;
+  children: ReactNode;
+}) {
+  const controller = useContext(PrimaryNavigationContext);
+  if (mobile) {
+    return (
+      <Link href={href} aria-current={controller?.current(href)} onClick={controller?.activate}>
+        {children}
+      </Link>
+    );
+  }
+  const hasMenu = controller?.hasMenu(index);
+  return (
+    <Link
+      href={href}
+      aria-current={controller?.current(href)}
+      aria-expanded={hasMenu ? controller?.activeIndex === index : undefined}
+      aria-controls={hasMenu ? "products-navigation-panel" : undefined}
+      onMouseMove={(event) => controller?.move(index, event.currentTarget)}
+      onMouseLeave={(event) => controller?.leave(event.currentTarget)}
+      onFocus={(event) => controller?.focus(index, event.currentTarget)}
+      onKeyDown={(event) => {
+        if (hasMenu && event.key === "ArrowDown") {
+          event.preventDefault();
+          controller?.openWithKeyboard(index);
+        }
+      }}
+      onClick={controller?.activate}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function PrimaryNavigationMobileToggle({ index, label }: { index: number; label: string }) {
+  const controller = useContext(PrimaryNavigationContext);
+  if (!controller?.hasMenu(index)) return null;
+
+  return (
+    <button
+      disabled={!controller.hydrated}
+      type="button"
+      aria-label={`เปิดเมนูย่อย${label}`}
+      aria-expanded={controller.activeIndex === index}
+      aria-controls="products-navigation-panel"
+      onClick={() => controller.openMobileSubmenu(index)}
+    >
+      <ChevronRight aria-hidden="true" />
+    </button>
+  );
+}
 
 function ListingFeatureLinks({
   categoryHref,
@@ -69,52 +143,56 @@ function ProductFeatureColumns({
     <>
       <div className={styles.menuPrimary} data-nav-column="primary">
         <p>{menu.submenuLabel}</p>
-        {menu.links.map(({ href, label, disabled }, order) => (
-          <div
-            key={href}
-            className={styles.productFeatureRow}
-            data-feature-selected={href === product || undefined}
-            data-nav-hover-item
-            style={{ "--nav-item-order": order } as CSSProperties}
-            onPointerEnter={(event) => {
-              if (!mobile && event.pointerType === "mouse" && features[href]) setProduct(href);
-            }}
-            onFocus={() => {
-              if (!mobile && features[href]) setProduct(href);
-            }}
-            onKeyDown={(event) => {
-              if (mobile || event.key !== "ArrowRight" || !features[href]) return;
-              event.preventDefault();
-              setProduct(href);
-              requestAnimationFrame(() => {
-                panel.current?.querySelector<HTMLAnchorElement>(`#${panelId}-${order} a`)?.focus();
-              });
-            }}
-          >
-            {renderLink(href, label, disabled, !mobile && Boolean(features[href]))}
-            {mobile && features[href] && (
-              <button
-                type="button"
-                className={styles.productFeatureToggle}
-                aria-label={`คุณสมบัติ ${label}`}
-                aria-controls={`${panelId}-${order}`}
-                aria-expanded={href === product}
-                onClick={(event) => {
-                  const opening = href !== product;
-                  setProduct(opening ? href : undefined);
-                  if (!opening) return;
-                  requestAnimationFrame(() => {
-                    const group = panel.current?.querySelector(`#${panelId}-${order}`);
-                    if (event.detail === 0) group?.querySelector("a")?.focus();
-                    else group?.scrollIntoView({ block: "nearest", behavior: "instant" });
-                  });
-                }}
-              >
-                คุณสมบัติ
-              </button>
-            )}
-          </div>
-        ))}
+        <ul className={styles.menuList} role="list">
+          {menu.links.map(({ href, label, disabled }, order) => (
+            <li
+              key={href}
+              className={styles.productFeatureRow}
+              data-feature-selected={href === product || undefined}
+              data-nav-hover-item
+              style={{ "--nav-item-order": order } as CSSProperties}
+              onPointerEnter={(event) => {
+                if (!mobile && event.pointerType === "mouse" && features[href]) setProduct(href);
+              }}
+              onFocus={() => {
+                if (!mobile && features[href]) setProduct(href);
+              }}
+              onKeyDown={(event) => {
+                if (mobile || event.key !== "ArrowRight" || !features[href]) return;
+                event.preventDefault();
+                setProduct(href);
+                requestAnimationFrame(() => {
+                  panel.current
+                    ?.querySelector<HTMLAnchorElement>(`#${panelId}-${order} a`)
+                    ?.focus();
+                });
+              }}
+            >
+              {renderLink(href, label, disabled, !mobile && Boolean(features[href]))}
+              {mobile && features[href] && (
+                <button
+                  type="button"
+                  className={styles.productFeatureToggle}
+                  aria-label={`คุณสมบัติ ${label}`}
+                  aria-controls={`${panelId}-${order}`}
+                  aria-expanded={href === product}
+                  onClick={(event) => {
+                    const opening = href !== product;
+                    setProduct(opening ? href : undefined);
+                    if (!opening) return;
+                    requestAnimationFrame(() => {
+                      const group = panel.current?.querySelector(`#${panelId}-${order}`);
+                      if (event.detail === 0) group?.querySelector("a")?.focus();
+                      else group?.scrollIntoView({ block: "nearest", behavior: "instant" });
+                    });
+                  }}
+                >
+                  คุณสมบัติ
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
       <div
         id={panelId}
@@ -144,18 +222,20 @@ function ProductFeatureColumns({
 }
 
 export function PrimaryNavigation({
-  navigation,
+  headerNavigation,
+  desktopLinks,
+  mobileLinks,
   site,
   productCategories,
   listingFeatures,
 }: {
-  navigation: NavigationItem[];
+  headerNavigation: NavigationItem[];
+  desktopLinks: ReactNode;
+  mobileLinks: ReactNode;
   site: SiteSettings;
   productCategories: Record<string, string>;
   listingFeatures: Promise<NavbarListingFeatures>;
 }) {
-  const headerNavigation = getHeaderNavigationItems(navigation);
-
   const hydrated = useSyncExternalStore(
     subscribe,
     () => true,
@@ -186,8 +266,7 @@ export function PrimaryNavigation({
   }
   const navRef = useRef<HTMLElement>(null);
   useHeaderSurface(navRef, homePage);
-  const linksRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hoveredTrigger = useRef<HTMLElement | null>(null);
@@ -201,7 +280,7 @@ export function PrimaryNavigation({
   const closeMenu = useCallback(() => {
     clearHover();
     blockedTrigger.current =
-      linksRef.current?.querySelector<HTMLElement>(":scope > :hover") ?? null;
+      navRef.current?.querySelector<HTMLAnchorElement>("[data-desktop-nav] > li > a:hover") ?? null;
     setMobileMenu(false);
     setMenuIndex(null);
     setOpenedByHover(false);
@@ -209,7 +288,7 @@ export function PrimaryNavigation({
   useLayoutEffect(() => {
     clearHover();
     blockedTrigger.current =
-      linksRef.current?.querySelector<HTMLElement>(":scope > :hover") ?? null;
+      navRef.current?.querySelector<HTMLAnchorElement>("[data-desktop-nav] > li > a:hover") ?? null;
     return () => {
       clearHover();
       setMenuIndex(null);
@@ -259,8 +338,9 @@ export function PrimaryNavigation({
     requestAnimationFrame(() => {
       if (index === null) return;
       navRef.current
-        ?.querySelectorAll<HTMLButtonElement>("[data-nav-category-row] button")
-        [index]?.focus();
+        ?.querySelectorAll("[data-nav-category-row]")
+        [index]?.querySelector("button")
+        ?.focus();
     });
   };
   useLayoutEffect(() => {
@@ -375,19 +455,49 @@ export function PrimaryNavigation({
     );
   };
   const renderGroupLinks = (items: NavigationItem["links"]) =>
-    items.map((item, order) => (
-      <div
-        key={`${item.href}:${item.label}`}
-        data-nav-hover-item
-        style={{ "--nav-item-order": order } as CSSProperties}
-      >
-        {link(item.href, item.label, item.disabled, false, item.subtitle)}
-      </div>
-    ));
+    items.length > 0 && (
+      <ul className={styles.menuList} role="list">
+        {items.map((item, order) => (
+          <li
+            key={`${item.href}:${item.label}`}
+            data-nav-hover-item
+            style={{ "--nav-item-order": order } as CSSProperties}
+          >
+            {link(item.href, item.label, item.disabled, false, item.subtitle)}
+          </li>
+        ))}
+      </ul>
+    );
   const activeMenu = menuIndex === null ? null : headerNavigation[menuIndex];
   const productFeatures = activeMenu?.groups?.[0]?.linksByProduct;
   return (
-    <>
+    <PrimaryNavigationContext.Provider
+      value={{
+        hydrated,
+        activeIndex: menuIndex,
+        hasMenu: (index) => Boolean(hasSubmenu(headerNavigation[index])),
+        current: menuCurrent,
+        move: (index, trigger) => {
+          if (hasSubmenu(headerNavigation[index])) scheduleOpen(index, trigger);
+          else if (openedByHover) closeMenu();
+        },
+        leave: leaveTrigger,
+        focus: (index, trigger) => {
+          if (!hasSubmenu(headerNavigation[index])) {
+            closeMenu();
+            return;
+          }
+          if (trigger.matches(":focus-visible")) {
+            clearHover();
+            setOpenedByHover(false);
+            setMenuIndex(index);
+          }
+        },
+        openWithKeyboard,
+        openMobileSubmenu,
+        activate: activateLink,
+      }}
+    >
       <header
         ref={navRef}
         role={mobileMenu ? "dialog" : undefined}
@@ -411,7 +521,9 @@ export function PrimaryNavigation({
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             if (!mobileMenu && menuIndex !== null) {
-              (linksRef.current?.children[menuIndex] as HTMLElement | undefined)?.focus();
+              navRef.current
+                ?.querySelectorAll<HTMLAnchorElement>("[data-desktop-nav] > li > a")
+                [menuIndex]?.focus();
               closeMenu();
             }
           }
@@ -432,43 +544,7 @@ export function PrimaryNavigation({
           >
             <Image src={site.logo} alt={site.name} width={82} height={17} loading="eager" />
           </Link>
-          <div ref={linksRef} className={`desktop-nav ${styles.navLinks}`}>
-            {headerNavigation.map((item, index) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={menuCurrent(item.href)}
-                onMouseMove={(event) => {
-                  if (hasSubmenu(item)) scheduleOpen(index, event.currentTarget);
-                  else if (openedByHover) closeMenu();
-                }}
-                onMouseLeave={(event) => leaveTrigger(event.currentTarget)}
-                onFocus={(event) => {
-                  if (!hasSubmenu(item)) {
-                    closeMenu();
-                    return;
-                  }
-                  if (event.currentTarget.matches(":focus-visible")) {
-                    clearHover();
-                    setOpenedByHover(false);
-                    setMenuIndex(index);
-                  }
-                }}
-                aria-haspopup={hasSubmenu(item) || undefined}
-                aria-expanded={hasSubmenu(item) ? menuIndex === index : undefined}
-                aria-controls={hasSubmenu(item) ? "products-navigation-panel" : undefined}
-                onKeyDown={(event) => {
-                  if (hasSubmenu(item) && event.key === "ArrowDown") {
-                    event.preventDefault();
-                    openWithKeyboard(index);
-                  }
-                }}
-                onClick={activateLink}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
+          {desktopLinks}
           <div className={styles.navTools}>
             <Tooltip>
               <button
@@ -512,94 +588,73 @@ export function PrimaryNavigation({
           </div>
         </nav>
         {(activeMenu || mobileMenu) && (
-          <div ref={panelRef} id="products-navigation-panel" className={styles.navMenu}>
-            {mobileMenu && !activeMenu ? (
-              <div className={styles.mobileMenuItems}>
-                {headerNavigation.map((item, index) => (
-                  <div key={item.href} className={styles.mobileCategoryRow} data-nav-category-row>
-                    <Link
-                      href={item.href}
-                      aria-current={menuCurrent(item.href)}
-                      onClick={activateLink}
-                    >
-                      {item.label}
-                    </Link>
-                    {hasSubmenu(item) && (
+          <nav
+            ref={panelRef}
+            id="products-navigation-panel"
+            className={styles.navMenu}
+            aria-label={activeMenu ? `เมนูย่อย ${activeMenu.label}` : "หมวดหมู่ SUNFORD"}
+          >
+            {mobileMenu && !activeMenu
+              ? mobileLinks
+              : activeMenu && (
+                  <div
+                    key={activeMenu.href}
+                    data-nav-hover-reveal={openedByHover && !mobileMenu ? "" : undefined}
+                    onFocusCapture={openedByHover ? () => setOpenedByHover(false) : undefined}
+                    data-all-products={activeMenu.href === "/products" || undefined}
+                    data-nav-menu={activeMenu.href}
+                    className={`${styles.menuContent} ${styles.productMenuContent}`}
+                  >
+                    {mobileMenu && (
                       <button
                         disabled={!hydrated}
                         type="button"
-                        aria-label={`เปิดเมนูย่อย${item.label}`}
-                        aria-expanded={menuIndex === index}
-                        aria-controls="products-navigation-panel"
-                        onClick={() => openMobileSubmenu(index)}
+                        className={styles.menuBack}
+                        onClick={returnToMobileMenu}
                       >
-                        <ChevronRight aria-hidden="true" />
+                        <ChevronLeft size={18} aria-hidden="true" />
+                        เมนูหลัก
                       </button>
                     )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              activeMenu && (
-                <div
-                  key={activeMenu.href}
-                  data-nav-hover-reveal={openedByHover && !mobileMenu ? "" : undefined}
-                  onFocusCapture={openedByHover ? () => setOpenedByHover(false) : undefined}
-                  data-all-products={activeMenu.href === "/products" || undefined}
-                  data-nav-menu={activeMenu.href}
-                  className={`${styles.menuContent} ${styles.productMenuContent}`}
-                >
-                  {mobileMenu && (
-                    <button
-                      disabled={!hydrated}
-                      type="button"
-                      className={styles.menuBack}
-                      onClick={returnToMobileMenu}
-                    >
-                      <ChevronLeft size={18} aria-hidden="true" />
-                      เมนูหลัก
-                    </button>
-                  )}
-                  {productFeatures ? (
-                    <ProductFeatureColumns
-                      menu={activeMenu}
-                      features={productFeatures}
-                      mobile={mobileMenu}
-                      renderLink={link}
-                      renderLinks={renderGroupLinks}
-                    />
-                  ) : (
-                    <div className={styles.menuPrimary} data-nav-column="primary">
-                      <p>{activeMenu.submenuLabel ?? activeMenu.label}</p>
-                      {renderGroupLinks(activeMenu.links)}
-                    </div>
-                  )}
-                  {activeMenu.groups?.map((group, groupIndex) =>
-                    group.linksByProduct ? null : (
-                      <div
-                        key={group.label}
-                        className={styles.menuGroup}
-                        data-nav-column={groupIndex === 0 ? "uses" : "help"}
-                      >
-                        <p>{group.label}</p>
-                        {group.label === "คุณสมบัติ" && group.links.length === 0 ? (
-                          <Suspense fallback={null}>
-                            <ListingFeatureLinks
-                              categoryHref={activeMenu.href}
-                              features={listingFeatures}
-                              render={renderGroupLinks}
-                            />
-                          </Suspense>
-                        ) : (
-                          renderGroupLinks(group.links)
-                        )}
+                    {productFeatures ? (
+                      <ProductFeatureColumns
+                        menu={activeMenu}
+                        features={productFeatures}
+                        mobile={mobileMenu}
+                        renderLink={link}
+                        renderLinks={renderGroupLinks}
+                      />
+                    ) : (
+                      <div className={styles.menuPrimary} data-nav-column="primary">
+                        <p>{activeMenu.submenuLabel ?? activeMenu.label}</p>
+                        {renderGroupLinks(activeMenu.links)}
                       </div>
-                    ),
-                  )}
-                </div>
-              )
-            )}
-          </div>
+                    )}
+                    {activeMenu.groups?.map((group, groupIndex) =>
+                      group.linksByProduct ? null : (
+                        <div
+                          key={group.label}
+                          className={styles.menuGroup}
+                          data-nav-column={groupIndex === 0 ? "uses" : "help"}
+                        >
+                          <p>{group.label}</p>
+                          {group.label === "คุณสมบัติ" && group.links.length === 0 ? (
+                            <Suspense fallback={null}>
+                              <ListingFeatureLinks
+                                categoryHref={activeMenu.href}
+                                features={listingFeatures}
+                                render={renderGroupLinks}
+                              />
+                            </Suspense>
+                          ) : (
+                            renderGroupLinks(group.links)
+                          )}
+                        </div>
+                      ),
+                    )}
+                  </div>
+                )}
+          </nav>
         )}
       </header>
       {activeMenu && !mobileMenu && (
@@ -611,6 +666,6 @@ export function PrimaryNavigation({
           onClick={closeMenu}
         />
       )}
-    </>
+    </PrimaryNavigationContext.Provider>
   );
 }

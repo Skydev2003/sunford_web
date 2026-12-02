@@ -34,24 +34,27 @@ export function ProductSpecifications({ groups }: { groups: SpecificationGroup[]
       {orderedGroups.map((group) => {
         const open = expanded === group.id;
         const panelId = `${prefix}-${group.id}`;
+        const headingId = `${panelId}-title`;
 
         return (
-          <article key={group.id} className={styles.specCard}>
-            <button
-              className={styles.specCardButton}
-              type="button"
-              aria-expanded={open}
-              aria-controls={panelId}
-              disabled={!hydrated}
-              onClick={() => setExpanded(open ? null : group.id)}
-            >
-              <span>{group.title}</span>
-              {open ? (
-                <Minus size={18} aria-hidden="true" />
-              ) : (
-                <Plus size={18} aria-hidden="true" />
-              )}
-            </button>
+          <article key={group.id} className={styles.specCard} aria-labelledby={headingId}>
+            <h3 id={headingId}>
+              <button
+                className={styles.specCardButton}
+                type="button"
+                aria-expanded={open}
+                aria-controls={panelId}
+                disabled={!hydrated}
+                onClick={() => setExpanded(open ? null : group.id)}
+              >
+                <span>{group.title}</span>
+                {open ? (
+                  <Minus size={18} aria-hidden="true" />
+                ) : (
+                  <Plus size={18} aria-hidden="true" />
+                )}
+              </button>
+            </h3>
             <div id={panelId} className={styles.specPanel} data-open={open} inert={!open}>
               <div className={styles.specPanelClip}>
                 <dl className={styles.specValues}>

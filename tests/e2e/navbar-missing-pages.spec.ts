@@ -15,7 +15,7 @@ const printers = `${accessories}/printers`;
 const paper = `${accessories}/thermal-paper`;
 const labels = `${accessories}/labels`;
 const consumables = `${accessories}/consumables`;
-const scaleGuide = "/service/technical-specification?guide=scales";
+const scaleGuide = "/guides/scales";
 const entries = [
   ["เครื่องชั่ง", "นับจำนวน", `${root}/scales/counting`, [scaleGuide]],
   [

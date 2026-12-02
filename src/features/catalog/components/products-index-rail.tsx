@@ -88,6 +88,7 @@ export function prepareRailImages(list: HTMLUListElement) {
   };
 }
 
+// ฝั่ง Client แสดงรายการที่รับมาทาง children และดูแลปุ่มกับตำแหน่งเลื่อน
 export function ProductsIndexRail({
   id,
   label,
@@ -236,6 +237,7 @@ export function ProductsIndexRail({
     if (prepareImages && list) return prepareRailImages(list);
   }, [children, prepareImages]);
 
+  // ปุ่มลูกศรเรียกฟังก์ชันนี้เพื่อเลื่อนแถบ (-1 ย้อนกลับ, 1 ไปถัดไป)
   function advance(direction: number) {
     const list = track.current;
     const first = list?.firstElementChild;

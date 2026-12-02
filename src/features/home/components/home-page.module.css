@@ -57,8 +57,21 @@
 }
 
 :global([data-home-route="true"]) > .page ~ :global(.site-footer) :global(.footer-tagline) > span,
-:global([data-home-route="true"]) > .page ~ :global(.site-footer) :global(.footer-links) > a,
-:global([data-home-route="true"]) > .page ~ :global(.site-footer) :global(.footer-links) > a > svg,
+:global([data-home-route="true"])
+  > .page
+  ~ :global(.site-footer)
+  :global(.footer-links)
+  > ul
+  > li
+  > a,
+:global([data-home-route="true"])
+  > .page
+  ~ :global(.site-footer)
+  :global(.footer-links)
+  > ul
+  > li
+  > a
+  > svg,
 :global([data-home-route="true"])
   > .page
   ~ :global(.site-footer)
@@ -119,11 +132,15 @@
   > .page
   ~ :global(.site-footer)
   :global(.footer-links)
+  > ul
+  > li
   > a:is(:hover, :focus-visible),
 :global([data-home-route="true"])
   > .page
   ~ :global(.site-footer)
   :global(.footer-links)
+  > ul
+  > li
   > a:is(:hover, :focus-visible)
   > svg {
   color: var(--home-brand-red);

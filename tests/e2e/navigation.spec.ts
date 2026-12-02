@@ -185,7 +185,7 @@ test("eight company menus expose real destinations without calibration or a top 
   test.slow();
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await expect(page.locator(".desktop-nav > a")).toHaveText(labels);
+  await expect(page.locator(".desktop-nav > li > a")).toHaveText(labels);
   await expect(page.locator(".site-header")).not.toContainText(/สอบเทียบ|calibration/i);
   expect(
     await page.locator(".header-inner").evaluate((el) => el.getBoundingClientRect().height),
@@ -363,7 +363,7 @@ test("wide menus fit the viewport and preserve the logo-aligned origin and hover
 test("product buying guides and responsive layouts remain available", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/guides/pos#systems");
-  await expect(page).toHaveURL("/service/technical-specification?guide=pos#systems");
+  await expect(page).toHaveURL("/guides/pos#systems");
   await expect(page.locator("#systems h2")).toHaveText("เปรียบเทียบ Android / Windows");
   for (const width of [320, 390, 768, 1100, 1399, 1400, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -383,7 +383,7 @@ test("desktop company destinations remain available before hydration", async ({ 
   });
   try {
     await page.goto("/", { waitUntil: "commit" });
-    await expect(page.locator(".desktop-nav > a")).toHaveText(labels);
+    await expect(page.locator(".desktop-nav > li > a")).toHaveText(labels);
     await expect(page.locator('.desktop-nav a[href="/scales"]')).toBeVisible();
     await page.locator('.desktop-nav a[href="/service"]').click({ noWaitAfter: true });
     await page.waitForURL(/\/service$/, { waitUntil: "commit" });

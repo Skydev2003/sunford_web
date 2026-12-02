@@ -65,11 +65,19 @@
   color: var(--muted);
 }
 .breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
   padding-top: 24px;
   font-size: 14px;
+}
+.breadcrumb > ol,
+.related > ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.breadcrumb > ol {
+  gap: 8px 16px;
 }
 .breadcrumb a {
   color: var(--muted);
@@ -157,11 +165,11 @@
   mix-blend-mode: multiply;
 }
 .related {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 24px;
   padding-block: 0 var(--section-space);
   font-size: 17px;
+}
+.related > ul {
+  gap: 16px 24px;
 }
 .related a {
   color: var(--red);

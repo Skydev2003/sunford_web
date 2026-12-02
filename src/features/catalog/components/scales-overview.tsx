@@ -1,6 +1,5 @@
-import type { OverviewFeature } from "../data/catalog-overview-features";
-import { ProductsOverview } from "./products-overview";
-import { getProductCategories } from "../server/product-categories";
+import { CategoryProductsOverview } from "./category-products-overview";
+import type { CategoryOverviewData } from "../server/overview-feature";
 import { buyingGuideHref, guidebookBuyingGuides } from "@/features/content/data/buying-guides";
 import { getSettings } from "@/features/site/server/documents";
 import {
@@ -24,15 +23,8 @@ const topicImages: Readonly<Record<string, string>> = {
   compare: "/images/category-chapters/scales/price.webp",
 };
 
-export async function ScalesOverview({
-  overviewFeature,
-}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
-  const {
-    products: catalogProducts,
-    categories,
-    cardNames,
-    readySubcategoryHrefs,
-  } = await getProductCategories();
+export async function ScalesOverview({ catalog, overviewFeature }: CategoryOverviewData) {
+  const { products: catalogProducts, categories, cardNames, readySubcategoryHrefs } = catalog;
   const category = categories.find(({ id }) => id === "scales")!;
   const ids = new Set(category.productIds);
   const products = catalogProducts
@@ -85,7 +77,7 @@ export async function ScalesOverview({
     ...defaultNavigationExtras,
   });
   return (
-    <ProductsOverview
+    <CategoryProductsOverview
       products={products}
       categories={[category]}
       cardNames={cardNames}

@@ -464,8 +464,8 @@
               "label": "ข้อมูลและความช่วยเหลือ",
               "links": [
                 {
-                  "label": "ข้อมูลทางเทคนิคและคู่มือ",
-                  "href": "/technical-specification"
+                  "label": "คู่มือและสเปก",
+                  "href": "/guides"
                 },
                 {
                   "label": "สั่งซื้ออะไหล่",
@@ -533,8 +533,8 @@
           "href": "/warranty/register"
         },
         {
-          "label": "ข้อมูลทางเทคนิค",
-          "href": "/technical-specification"
+          "label": "คู่มือและสเปก",
+          "href": "/guides"
         }
       ],
       "mobileLinks": []

@@ -35,16 +35,16 @@ async function enterHistoryRoute(page: Page, route: string, mobile = false) {
   } else if (route === "/service?section=contact") {
     if (mobile) {
       await nav.getByRole("button", { name: "เปิดเมนู", exact: true }).tap();
-      await nav.getByRole("button", { name: "เปิดเมนูย่อยผลิตภัณฑ์ทั้งหมด", exact: true }).tap();
+      await nav.getByRole("button", { name: "เปิดเมนูย่อยบริการช่วยเหลือ", exact: true }).tap();
     } else {
-      await nav.getByRole("link", { name: "ผลิตภัณฑ์ทั้งหมด", exact: true }).hover();
+      await nav.getByRole("link", { name: "บริการช่วยเหลือ", exact: true }).hover();
     }
     await panel(page).locator('a[href="/service?section=contact"]').click();
   } else {
     if (mobile) await nav.getByRole("button", { name: "เปิดเมนู", exact: true }).tap();
     await nav
       .getByRole("link", {
-        name: route === "/products" ? "ผลิตภัณฑ์ทั้งหมด" : "เครื่องชั่ง",
+        name: route === "/products" ? "ร้าน" : "เครื่องชั่ง",
         exact: true,
       })
       .click();
@@ -105,9 +105,9 @@ for (const route of ["/", "/service?section=contact"]) {
     await page.mouse.move(10, 950);
     await scales.hover();
     await expect(panel(page).locator("[data-nav-hover-reveal]")).toHaveCount(1);
-    await trigger(page, route, "อินดิเคเตอร์").hover();
-    const indicators = panel(page).locator('[data-nav-menu="/indicators"]');
-    await expect(indicators.locator("[data-nav-hover-item]").first()).toHaveCSS(
+    await trigger(page, route, "แท่นชั่ง").hover();
+    const platforms = panel(page).locator('[data-nav-menu="/platforms"]');
+    await expect(platforms.locator("[data-nav-hover-item]").first()).toHaveCSS(
       "animation-name",
       /navHoverReveal$/,
     );
@@ -169,7 +169,7 @@ for (const route of variants) {
     await visit(page, route);
     await pauseTimers(page);
     const first = trigger(page, route);
-    const second = trigger(page, route, "อินดิเคเตอร์");
+    const second = trigger(page, route, "แท่นชั่ง");
     await first.hover();
     await page.clock.runFor(hoverDelay - 1);
     await expect(first).toHaveAttribute("aria-expanded", "false");
@@ -282,7 +282,7 @@ for (const route of variants) {
 for (const route of variants) {
   test(`${route} service uses separate direct navigation and submenu access`, async ({ page }) => {
     await visit(page, route);
-    const link = trigger(page, route, "บริการ");
+    const link = trigger(page, route, "บริการช่วยเหลือ");
     await link.press("ArrowDown");
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press("Escape");

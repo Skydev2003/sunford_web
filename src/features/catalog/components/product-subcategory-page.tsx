@@ -14,6 +14,12 @@ import { getPrimaryNavigationItems } from "@/features/site/data/primary-navigati
 import { getSettings } from "@/features/site/server/documents";
 import { buyingGuideHref } from "@/features/content/data/buying-guides";
 import { ProductCategoryMock } from "./product-category-mock";
+import { CatalogEntryCard } from "./catalog-entry-card";
+import {
+  catalogListingPageSize,
+  filterCatalogEntries,
+  getCatalogEntries,
+} from "../data/catalog-entries";
 import { ProductSubcategoryShell } from "./product-subcategory-shell";
 import { chapterArtwork } from "../data/category-chapter-artwork";
 import {
@@ -114,7 +120,12 @@ export async function ProductSubcategoryPage({
     subcategoryId,
     warehouseProducts.filter(({ id, warehouseSku }) => warehouseSku && ids.has(id)),
   );
-  const linkedFeature = listingFeatures.find(({ id }) => id === initialFeature)?.id;
+  const selectedFeature = listingFeatures.find(({ id }) => id === initialFeature);
+  const linkedFeature = selectedFeature?.id;
+  const initialEntries = filterCatalogEntries(
+    getCatalogEntries(publishedProducts, cardNames, listingCategory, child),
+    selectedFeature ? [selectedFeature] : [],
+  ).slice(0, catalogListingPageSize);
   const initialIds =
     "entries" in child && child.entries
       ? child.entries.slice(0, 6).map(({ productId }) => productId)
@@ -138,41 +149,73 @@ export async function ProductSubcategoryPage({
   const guideHref = buyingGuideHref(categoryId);
   return (
     <>
-      <div className={`${overview.sectionInner} ${styles.listing}`}>
+      <section
+        className={`${overview.sectionInner} ${styles.listing}`}
+        aria-labelledby="subcategory-products-title"
+        data-subcategory-empty={!publishedProducts.length || undefined}
+      >
         {publishedProducts.length ? (
-          <ProductCategoryMock
-            key={`${subcategoryId}:${linkedFeature ?? ""}`}
-            products={publishedProducts}
-            categories={[listingCategory]}
-            cardNames={cardNames}
-            imagePreviews={imagePreviews}
-            categoryId={categoryId}
-            subcategoryId={subcategoryId}
-            presentation="listing"
-            listingFeatures={listingFeatures}
-            initialFeature={linkedFeature}
-          />
+          <>
+            <h2 id="subcategory-products-title" className={overview.visuallyHidden}>
+              รุ่นสินค้า
+            </h2>
+            <ProductCategoryMock
+              key={`${subcategoryId}:${linkedFeature ?? ""}`}
+              products={publishedProducts}
+              categories={[listingCategory]}
+              cardNames={cardNames}
+              imagePreviews={imagePreviews}
+              categoryId={categoryId}
+              subcategoryId={subcategoryId}
+              presentation="listing"
+              listingFeatures={listingFeatures}
+              initialFeature={linkedFeature}
+              initialCards={initialEntries.map((entry, index) => (
+                <CatalogEntryCard
+                  key={entry.product ? `${entry.product.id}:${entry.model}` : `mock:${entry.model}`}
+                  entry={entry}
+                  directory
+                  prioritizeImage={index < 6}
+                  preloadImageMedia={
+                    subcategoryId === "scale-kitchen" && index === 0
+                      ? "(min-width: 375px) and (min-height: 800px)"
+                      : undefined
+                  }
+                  imagePreviews={imagePreviews}
+                  returnContext={definition.returnContext}
+                />
+              ))}
+            />
+          </>
         ) : (
-          <section aria-labelledby="subcategory-status-title" data-subcategory-empty>
-            <h2 id="subcategory-status-title">ยังไม่มีรายการสินค้าที่เผยแพร่ในหมวดนี้</h2>
+          <>
+            <h2 id="subcategory-products-title">ยังไม่มีรายการสินค้าที่เผยแพร่ในหมวดนี้</h2>
             <p>สำรวจรุ่นในหมวดที่เกี่ยวข้องด้านล่าง หรือติดต่อซันฟอร์ดเพื่อสอบถามข้อมูลเพิ่มเติม</p>
-          </section>
+          </>
         )}
-      </div>
+      </section>
       <nav
         className={`${overview.sectionInner} ${styles.related}`}
         aria-label="ข้อมูลที่เกี่ยวข้อง"
       >
-        <Link href={categoryHref}>ดู{category.label}ทุกกลุ่ม ›</Link>
-        <Link href={guideHref}>คู่มือเลือก{category.label} ›</Link>
-        {relatedLinks
-          .filter(({ href }) => href !== guideHref)
-          .map(({ href, label }) => (
-            <Link key={href} href={href}>
-              {label} ›
-            </Link>
-          ))}
-        <Link href={sunford.contact}>ปรึกษาผู้เชี่ยวชาญ ›</Link>
+        <ul role="list">
+          <li>
+            <Link href={categoryHref}>ดู{category.label}ทุกกลุ่ม ›</Link>
+          </li>
+          <li>
+            <Link href={guideHref}>คู่มือเลือก{category.label} ›</Link>
+          </li>
+          {relatedLinks
+            .filter(({ href }) => href !== guideHref)
+            .map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label} ›</Link>
+              </li>
+            ))}
+          <li>
+            <Link href={sunford.contact}>ปรึกษาผู้เชี่ยวชาญ ›</Link>
+          </li>
+        </ul>
       </nav>
     </>
   );

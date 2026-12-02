@@ -200,9 +200,7 @@ for (const [id, count, label] of [
     } else {
       await expect(details.locator("a")).toHaveCount(0);
     }
-    const guideLinks = page.locator(
-      `[data-overview-section="index"] a[href^="/service/technical-specification?guide=${id}-"]`,
-    );
+    const guideLinks = page.locator(`[data-overview-section="index"] a[href^="/guides/${id}-"]`);
     await expect(guideLinks.first()).toBeAttached();
     await expect(page.locator("#products-chapters a").first()).toHaveAttribute(
       "href",

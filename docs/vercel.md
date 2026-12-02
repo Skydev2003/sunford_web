@@ -90,7 +90,7 @@ Build Command บน Vercel ยังคงเป็น `npm run vercel-build` �
 
 หน้าหลักใน Navbar ใช้ `/products`, `/scales`, `/platforms`, `/software`, `/accessories`, `/pos`, `/mes`, `/solutions` และ `/service` หน้า `/platforms` อธิบายภาพรวมชุดแท่นชั่งและเชื่อมไปยัง `/platforms/structures`, `/platforms/indicators` และ `/platforms/custom-spec` ส่วน `/indicators` เดิมส่งต่อแบบ 308 รายละเอียดสินค้าแต่ละรุ่นใช้ `/products/<slug>`
 
-บทความ คู่มือ เกี่ยวกับผลิตภัณฑ์ และงานรับประกันใช้ URL ใต้ `/service` ส่วน ERP ใช้ `/solutions/erp` URL เดิมส่งต่อแบบ 308 พร้อมรักษา query string
+บทความ เกี่ยวกับผลิตภัณฑ์ และงานรับประกันใช้ URL ใต้ `/service` คู่มือใช้ `/guides` และ `/guides/<slug>` ส่วน ERP ใช้ `/solutions/erp` URL คู่มือเดิมส่งต่อแบบ 308 โดยแปลง `?guide=` เป็นพาธของบทและคงพารามิเตอร์อื่นไว้
 
 หน้า `/mes` สรุปการควบคุมชุดการผลิตและสูตรการผลิต พร้อมลิงก์ไปยัง `/mes/batch-control` และ `/mes/formula-control` URL เดิมของแต่ละหัวข้อส่งต่อไปยังหน้ารายละเอียดที่ตรงกัน
 

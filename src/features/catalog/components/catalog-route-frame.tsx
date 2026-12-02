@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  Fragment,
-  Suspense,
-  useContext,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, Fragment, useContext, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useStaggerBounce } from "@/components/ui/use-stagger-bounce";
@@ -43,8 +35,6 @@ export function CatalogRouteFrame({
   const homePage = pathname === "/";
   const servicePage = pathname === "/service";
   const productsPage = isCatalogOverviewPath(pathname);
-  const streamSiteChrome =
-    homePage || servicePage || productsPage || /^\/products\/[^/]+$/.test(pathname);
   const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
   return (
     <OverlayHostContext.Provider value={setOverlayHost}>
@@ -57,23 +47,9 @@ export function CatalogRouteFrame({
         <a href="#main-content" className="skip-link" data-skip-link>
           ข้ามไปยังเนื้อหา
         </a>
-        {streamSiteChrome ? (
-          <Suspense
-            fallback={
-              homePage ? null : (
-                <div aria-hidden="true" style={{ height: "var(--site-header-height)" }} />
-              )
-            }
-          >
-            {header}
-          </Suspense>
-        ) : (
-          header
-        )}
+        {header}
         {children}
-        <Fragment key={listingFamily ?? pathname}>
-          {streamSiteChrome ? <Suspense fallback={null}>{footer}</Suspense> : footer}
-        </Fragment>
+        <Fragment key={listingFamily ?? pathname}>{footer}</Fragment>
         {productsPage && overlayHost ? createPortal(overlays, overlayHost) : overlays}
       </div>
     </OverlayHostContext.Provider>

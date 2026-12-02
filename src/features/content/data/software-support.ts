@@ -1,3 +1,5 @@
+import { technicalManualPath } from "./technical-manuals";
+
 type SupportLink = { href: string; label: string };
 
 type SoftwareSupportPage = {
@@ -56,7 +58,7 @@ export const softwareSupportPages: SoftwareSupportPage[] = [
     slug: "sunford-pos-smart-retail",
     title: "SUNFORD SmartRetail POS",
     guide: {
-      href: "/service/technical-specification/guides/sql-server",
+      href: technicalManualPath("sql-server"),
       label: "คู่มือติดตั้ง SQL Server",
     },
   },
@@ -64,7 +66,7 @@ export const softwareSupportPages: SoftwareSupportPage[] = [
     slug: "sunford-rls1100",
     title: "SUNFORD RLS สำหรับรุ่น RLS1100",
     guide: {
-      href: "/service/technical-specification/guides/rls1100",
+      href: technicalManualPath("rls1100"),
       label: "คู่มือติดตั้ง RLS1100",
     },
   },
@@ -93,7 +95,7 @@ export const softwareSupportPages: SoftwareSupportPage[] = [
     slug: "sunford-lp50-label-printer",
     title: "SUNFORD LP50 Label Printer",
     guide: {
-      href: "/service/technical-specification/guides/lp50",
+      href: technicalManualPath("lp50"),
       label: "คู่มือออกแบบฉลากและสลิป LP50",
     },
   },

@@ -5,6 +5,10 @@ import {
   productCategorySlugs,
 } from "../../catalog/data/category-paths";
 import { mesRedirects } from "../../content/data/mes-paths";
+import {
+  legacyTechnicalManualIndexes,
+  technicalManualIndex,
+} from "../../content/data/technical-manuals";
 import { platformSpecBuilderPath } from "../../catalog/data/platform-spec-builder-path";
 import { scaleSpecBuilderPath } from "../../catalog/data/scale-spec-builder-path";
 
@@ -57,11 +61,13 @@ const sectionMoves: {
     childrenOnly: true,
     descendants: true,
   })),
-  {
-    source: "/technical-specification",
-    destination: "/service/technical-specification",
-    descendants: true,
-  },
+  ...legacyTechnicalManualIndexes.flatMap((source) =>
+    [`${source}/guides`, source].map((path) => ({
+      source: path,
+      destination: technicalManualIndex,
+      descendants: true,
+    })),
+  ),
   { source: "/warranty/register", destination: "/service/warranty/register" },
   { source: "/warranty/policy", destination: "/service/warranty/policy" },
   { source: "/cancel-and-return/policy", destination: "/service/cancel-and-return/policy" },

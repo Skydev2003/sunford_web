@@ -67,18 +67,25 @@
 | Footer                     | [footer.tsx](../src/components/layout/footer.tsx)                                       | [footer.css](../src/styles/footer.css) และ [footer-navigation.ts](../src/features/site/data/footer-navigation.ts)                                                                 |
 | หน้ารวมสินค้า `/products`  | [products/page.tsx](<../src/app/(site)/products/page.tsx>)                              | [products-overview.tsx](../src/features/catalog/components/products-overview.tsx) และ [products-index-content.tsx](../src/features/catalog/components/products-index-content.tsx) |
 | การ์ดในรายการหมวดสินค้า    | [catalog-product-card.tsx](../src/features/catalog/components/catalog-product-card.tsx) | [product-browser.module.css](../src/features/catalog/components/product-browser.module.css)                                                                                       |
-| รายละเอียดสินค้าหนึ่งรุ่น  | [products/[slug]/page.tsx](<../src/app/(catalog)/products/[slug]/page.tsx>)             | ตัวอ่านสินค้า สรุปสเปก และ CSS ที่หน้านี้ใช้                                                                                                                                      |
+| รายละเอียดสินค้าหนึ่งรุ่น  | [products/[slug]/page.tsx](<../src/app/(site)/products/[slug]/page.tsx>)                | ตัวอ่านสินค้า สรุปสเปก และ CSS ที่หน้านี้ใช้                                                                                                                                      |
 | ติดต่อเรา                  | [contact-page.tsx](../src/features/content/components/contact-page.tsx)                 | [contact-page.module.css](../src/features/content/components/contact-page.module.css)                                                                                             |
 | บริการหลังการขาย           | [after-sales-page.tsx](../src/features/content/components/after-sales-page.tsx)         | [ข้อมูลบริการ](../src/features/content/data/after-sales.ts) และ CSS ชื่อเดียวกัน                                                                                                  |
 | Solutions                  | [solutions-page.tsx](../src/features/content/components/solutions-page.tsx)             | [solutions-overview.tsx](../src/features/content/components/solutions-overview.tsx) สำหรับหน้ารวม                                                                                 |
 | ใบเสนอราคา                 | [service/quotation/page.tsx](<../src/app/(site)/service/quotation/page.tsx>)            | [quotation-form.tsx](../src/features/catalog/components/quotation-form.tsx); กฎคำนวณอยู่ [quotation.ts](../src/features/catalog/data/quotation.ts)                                |
 | จัดสเปคแท่นชั่ง            | [หน้าจัดสเปค](<../src/app/(site)/platforms/custom-spec/page.tsx>)                       | [weighing-builder.tsx](../src/features/content/components/weighing-builder.tsx)                                                                                                   |
+| คู่มือและสเปก `/guides`    | [สารบัญคู่มือ](<../src/app/(site)/guides/page.tsx>)                                     | [หน้าบทคู่มือ](<../src/app/(site)/guides/[slug]/page.tsx>) และ [พาธร่วม](../src/features/content/data/technical-manuals.ts)                                                       |
 | สีและระยะห่างส่วนกลาง      | [base.css](../src/styles/base.css)                                                      | ดูตัวแปรที่ขึ้นต้น `--` และค้นหาว่าส่วนใดเรียกใช้                                                                                                                                 |
 | แหล่งสินค้า/ราคา           | [product-repository.ts](../src/features/catalog/server/product-repository.ts)           | [warehouse-product.server.ts](../src/features/services/warehouse-product.server.ts)                                                                                               |
 
 บางหน้า เช่น `/contact-us`, `/service`, `/about-us` และ `/solutions` เข้าเว็บผ่าน [เส้นทางรวม `[...path]/page.tsx`](<../src/app/(site)/[...path]/page.tsx>) จึงไม่มีโฟลเดอร์ URL แยกครบทุกหน้า
 
 `(site)` เป็นกลุ่มจัดโค้ด ไม่แสดงคำนี้ใน URL; `[slug]` รับส่วนหนึ่งของ URL เช่นรหัสสินค้า; `[...path]` รับหลายส่วนของ URL ความหมายนี้ตรวจจากเอกสาร Next.js ที่ติดตั้งในโปรเจกต์แล้ว
+
+หน้าร้าน ภาพรวมหมวด หมวดย่อย และหน้ารายละเอียดสินค้าอยู่ในกลุ่ม `(site)` และใช้ [Layout เดียวกัน](<../src/app/(site)/layout.tsx>) ที่เรียก `SiteFrame` ส่วน Layout ใน `(listing)` จัดโครงร่วมให้หน้าหมวดย่อย ตัวโหลดสินค้าอยู่ใน `features/catalog/server/` เมื่อ URL มี `feature` หรือ `type` เซิร์ฟเวอร์อ่านค่าก่อนแสดงผลรายการ ส่วนที่ต้องรอข้อมูลเพิ่มเติมกำหนดจุดรอโหลดในหน้าของตัวเอง
+
+Navbar และ Footer จัดลิงก์ใน `nav` เป็นรายการ หน้าแค็ตตาล็อกใช้หัวข้อหมวดระดับ 2 และชื่อรุ่นระดับ 3 ส่วน Breadcrumb ใช้รายการเรียงตามลำดับจากหมวดไปยังหน้าปัจจุบัน
+
+สารบัญคู่มือใช้ `/guides` และแต่ละบทใช้ `/guides/<slug>` พร้อม canonical ของตัวเอง สารบัญและบทเรนเดอร์จาก Server ลิงก์ `technical-specification` เดิมส่งต่อด้วย 308 และแปลง `?guide=` เป็นพาธของบทโดยเก็บพารามิเตอร์อื่นไว้
 
 ## 4. ตัวอย่างการตามไฟล์หนึ่งชิ้น
 
@@ -129,6 +136,13 @@ formatBaht(1234.5); // "฿1,234.50" สำหรับข้อความพ�
 - `product-card.tsx` และ `catalog-product-card.tsx` มีผู้เรียกและรูปแบบต่างกัน ส่วน `product-storefront.tsx` ไม่พบผู้เรียกจากการตรวจ source รอบนี้ จึงยังไม่รวม ลบ หรือดึงกลับมาใช้
 - การมีไฟล์ไม่ได้แปลว่าเว็บใช้ไฟล์นั้นอยู่ ค้นหา import/ผู้เรียกก่อนแก้เสมอ
 - ข้อมูลสินค้าเก่าที่เก็บไว้เป็นอ้างอิงไม่ใช่แหล่งเติมชื่อ ราคา รูป หรือสเปกที่ Warehouse ไม่มี หน้าภายในใช้ Warehouse ส่วนหน้าแรก/Hero มีข้อยกเว้นเดิมที่อนุมัติไว้
+
+### ข้อมูลเริ่มต้นและการโต้ตอบของแคตตาล็อก
+
+- [SiteHeader](../src/features/site/components/site-header.tsx) สร้างรายการเมนูบน Server แล้วส่งไปให้ [PrimaryNavigation](../src/components/layout/primary-navigation.tsx) ควบคุมการเปิดเมนู การค้นหา และโฟกัส เมนูหลักมีลิงก์ใน HTML ตั้งแต่โหลดหน้า
+- [CategoryProductsOverview](../src/features/catalog/components/category-products-overview.tsx) และ [ProductSubcategoryPage](../src/features/catalog/components/product-subcategory-page.tsx) สร้างการ์ดชุดแรกจากข้อมูลสินค้าและตัวกรองของ URL ส่วน Client รับช่วงค้นหา กรอง เปลี่ยนหน้า และเลือกเปรียบเทียบ การเรียงและการกรองใช้กฎชุดเดียวกันทั้งสองฝั่ง
+- [Footer](../src/components/layout/footer.tsx) สร้างรายการลิงก์บน Server ส่วนการพับกลุ่มลิงก์ตามขนาดหน้าจออยู่ใน [FooterNavigationGroup](../src/components/layout/footer-navigation-group.tsx)
+- เปิด Chrome DevTools ที่ Network → Doc แล้วรีเฟรช เลือกคำขอของหน้าและเปิด Preview ควรอ่านลำดับเมนู หัวข้อหลัก เนื้อหา และท้ายหน้าได้ครบ มี [การทดสอบ E2E](../tests/e2e/navigation-accessibility.spec.ts) ตรวจลำดับเดียวกันโดยปิด CSS และ JavaScript
 
 ## 6. ใช้ VS Code ให้หาไฟล์เร็วขึ้น
 

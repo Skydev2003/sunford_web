@@ -4,8 +4,8 @@ import {
   platformStructureTypes,
   type OverviewFeature,
 } from "../data/catalog-overview-features";
-import { ProductsOverview } from "./products-overview";
-import { getProductCategories } from "../server/product-categories";
+import { CategoryProductsOverview } from "./category-products-overview";
+import type { CategoryOverviewData } from "../server/overview-feature";
 import { buyingGuideHref, guidebookBuyingGuides } from "@/features/content/data/buying-guides";
 import { getSettings } from "@/features/site/server/documents";
 import {
@@ -51,15 +51,8 @@ const topicImages: Readonly<Record<string, string>> = {
   indicators: "/images/products/component-showcase/g107770-front-4k.webp",
 };
 
-export async function PlatformsOverview({
-  overviewFeature,
-}: { overviewFeature?: Promise<OverviewFeature | undefined> } = {}) {
-  const {
-    products: catalogProducts,
-    categories,
-    cardNames,
-    readySubcategoryHrefs,
-  } = await getProductCategories();
+export async function PlatformsOverview({ catalog, overviewFeature }: CategoryOverviewData) {
+  const { products: catalogProducts, categories, cardNames, readySubcategoryHrefs } = catalog;
   const category = categories.find(({ id }) => id === "platforms")!;
   const ids = new Set(category.productIds);
   const products = catalogProducts
@@ -112,7 +105,7 @@ export async function PlatformsOverview({
     ...defaultNavigationExtras,
   });
   return (
-    <ProductsOverview
+    <CategoryProductsOverview
       products={products}
       categories={[category]}
       cardNames={cardNames}
@@ -131,12 +124,7 @@ export async function PlatformsOverview({
   );
 }
 
-async function StructureListingFilters({
-  feature,
-}: {
-  feature?: Promise<OverviewFeature | undefined>;
-}) {
-  const overviewFeature = await feature;
+function StructureListingFilters({ feature: overviewFeature }: { feature?: OverviewFeature }) {
   return (
     <nav className={styles.sectionInner} aria-label="รูปแบบโครงสร้างแท่นชั่ง">
       <ul className={styles.structureChoices} role="list">

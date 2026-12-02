@@ -1436,6 +1436,20 @@ test("a portrait card uses the full frame for its fallback and keeps a placehold
   await expect(card.getByRole("link")).toHaveAttribute("href", `/products/${product.slug}`);
 });
 
+test("the document exposes the store title and initial products without scripts", async ({
+  request,
+}) => {
+  const response = await request.get("/products");
+  expect(response.ok()).toBe(true);
+  const $ = load(await response.text());
+  const title = $("main #products-title");
+  const productLinks = $('[data-products-category-section] a[href^="/products/"]');
+  expect(title).toHaveLength(1);
+  expect(title.closest("[hidden]")).toHaveLength(0);
+  expect(productLinks.length).toBeGreaterThan(0);
+  expect(productLinks.filter((_, link) => $(link).closest("[hidden]").length > 0)).toHaveLength(0);
+});
+
 test("server response contains actual category products without motion hiding", async ({
   request,
 }) => {

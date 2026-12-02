@@ -22,6 +22,14 @@ async function expectIndicatorAtSelection(tray: Locator) {
 test.describe("server-rendered segmented filter", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("the direct subcategory URL displays its initial feature and products", async ({ page }) => {
+    const response = await page.goto("/scales/industrial?feature=water-resistant");
+    expect(response?.ok()).toBe(true);
+    await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("button", { name: /กันน้ำ/, pressed: true })).toBeVisible();
+    await expect(page.locator("#mock-product-results article").first()).toBeVisible();
+  });
+
   test("the selected control already has the dark pill and white text", async ({ page }) => {
     test.slow();
     await page.goto(scales);

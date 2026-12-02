@@ -6,7 +6,7 @@ import styles from "./home-motion.module.css";
 
 export function HomeMotion({ children }: { children: ReactNode }) {
   const section = useRef<HTMLDivElement>(null);
-  // Each streamed section can hydrate separately from the homepage shell.
+  // Observe each section after its own hydration.
   useScrollReveal(section, {
     selector: "[data-scroll-reveal], :is(h2, h3, p):not([data-scroll-reveal-grid] *)",
   });

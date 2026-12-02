@@ -12,7 +12,9 @@ test("public pages and their UI queries declare their canonical in server HTML",
     "/solutions",
     "/service",
     "/service?section=contact",
-    "/service/technical-specification",
+    "/guides",
+    "/guides/scales",
+    "/guides/rls1100",
   ];
   for (const path of paths) {
     const response = await request.get(path, { headers: { "user-agent": "Twitterbot" } });

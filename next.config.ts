@@ -3,7 +3,10 @@ import { networkInterfaces } from "node:os";
 import { lanUatAddresses, nipHost } from "./scripts/lib/lan-uat.mjs";
 import { contentRewrites } from "./src/features/content/data/static-content-params";
 import { contactPath, legacyContactPath } from "./src/features/content/data/contact-route";
-import { technicalManualRedirects } from "./src/features/content/data/technical-manuals";
+import {
+  legacyTechnicalManualIndexes,
+  technicalManualRedirects,
+} from "./src/features/content/data/technical-manuals";
 import {
   legacyScaleOverviewPaths,
   mainPageRedirects,
@@ -51,7 +54,13 @@ const nextConfig: NextConfig = {
         ...redirect,
         source: encodeURI(source),
       })),
-      ...sectionPageRedirects.map((redirect) => ({ ...redirect, permanent: true })),
+      ...sectionPageRedirects.map((redirect) => ({
+        ...redirect,
+        permanent: true,
+        ...(legacyTechnicalManualIndexes.includes(redirect.source) && {
+          missing: [{ type: "query" as const, key: "guide" }],
+        }),
+      })),
     ];
   },
   async rewrites() {

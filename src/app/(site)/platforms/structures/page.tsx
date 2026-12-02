@@ -7,6 +7,8 @@ import {
   type OverviewRequest,
 } from "@/features/catalog/data/catalog-overview-features";
 
+import { getCategoryOverviewData } from "@/features/catalog/server/overview-feature";
+
 export const instant = false;
 
 export function generateMetadata() {
@@ -18,6 +20,7 @@ export function generateMetadata() {
   );
 }
 
-export default function Page({ searchParams }: { searchParams: OverviewRequest }) {
-  return <ProductCategoryOverview categoryId="platforms" searchParams={searchParams} />;
+export default async function Page({ searchParams }: { searchParams: OverviewRequest }) {
+  const data = await getCategoryOverviewData("platforms", searchParams);
+  return <ProductCategoryOverview categoryId="platforms" {...data} />;
 }

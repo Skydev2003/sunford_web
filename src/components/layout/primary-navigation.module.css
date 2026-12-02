@@ -67,20 +67,29 @@
   height: 17px;
   object-fit: contain;
 }
+.navLinks,
+.mobileMenuItems,
+.menuList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .navLinks {
   display: none;
 }
-.navLinks > a {
+.navLinks > li {
+  display: flex;
+}
+.navLinks > li > a {
   display: flex;
   align-items: center;
 }
-.navLinks > a[aria-current="location"]:not([href="/platforms"]),
+.navLinks > li > a[aria-current="location"]:not([href="/platforms"]),
 .mobileCategoryRow > a[aria-current="location"]:not([href="/platforms"]) {
   text-decoration: underline;
 }
-.navLinks > :is(button, a),
-.mobileCategoryRow > a,
-.mobileMenuItems > :is(a, button) {
+.navLinks > li > a,
+.mobileCategoryRow > a {
   font-size: 12px;
 }
 .mobileCategoryRow {
@@ -143,16 +152,6 @@
   padding: 2px 48px;
   display: grid;
   gap: 8px;
-}
-.mobileMenuItems > :is(a, button) {
-  line-height: 1.45;
-  font-weight: 600;
-  min-height: 44px;
-  text-align: left;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0;
 }
 .mobileMenuItems svg {
   width: 18px;
@@ -288,7 +287,7 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .navLinks > :is(button, a) {
+  .navLinks > li > a {
     min-height: 44px;
     padding: 0;
     white-space: nowrap;

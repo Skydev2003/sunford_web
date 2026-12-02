@@ -8,8 +8,7 @@ import { IndicatorsOverview } from "./indicators-overview";
 import { PlatformsOverview } from "./platforms-overview";
 import { POSOverview } from "./pos-overview";
 import { ScalesOverview } from "./scales-overview";
-import type { OverviewRequest } from "../data/catalog-overview-features";
-import { getOverviewFeature } from "../server/overview-feature";
+import type { CategoryOverviewData } from "../server/overview-feature";
 
 const categoryOverviews = {
   scales: ScalesOverview,
@@ -47,19 +46,8 @@ export function productCategoryMetadata(
 
 export function ProductCategoryOverview({
   categoryId,
-  searchParams,
-}: {
-  categoryId: ProductCategorySlug;
-  searchParams?: OverviewRequest;
-}) {
+  ...data
+}: { categoryId: ProductCategorySlug } & CategoryOverviewData) {
   const Overview = categoryOverviews[categoryId];
-  const overviewFeature = searchParams && readOverviewFeature(categoryId, searchParams);
-  return <Overview overviewFeature={overviewFeature} />;
-}
-
-async function readOverviewFeature(categoryId: ProductCategorySlug, searchParams: OverviewRequest) {
-  const { feature, type, group } = (await searchParams) ?? {};
-  const selection = categoryId === "platforms" ? type : feature;
-  if (typeof selection === "string" && selection)
-    return getOverviewFeature(categoryId, selection, typeof group === "string" ? group : undefined);
+  return <Overview {...data} />;
 }

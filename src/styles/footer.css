@@ -81,6 +81,7 @@ footer {
   background: var(--red);
 }
 .footer-contact-list {
+  font-style: normal;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -196,7 +197,7 @@ footer {
   background: #f32e43;
   margin-top: 10px;
 }
-.footer-links > a {
+.footer-links > ul > li > a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -207,23 +208,23 @@ footer {
   color: #515761;
   line-height: 1.7;
 }
-.footer-links > a > svg {
+.footer-links > ul > li > a > svg {
   flex-shrink: 0;
   color: #7f8690;
 }
-.footer-links > a:hover {
+.footer-links > ul > li > a:hover {
   color: var(--red);
 }
-.footer-links > a:hover > svg {
+.footer-links > ul > li > a:hover > svg {
   color: var(--red);
 }
-.footer-links > a:not(.footer-address) {
+.footer-links > ul > li > a:not(.footer-address) {
   transform-origin: left center;
   transition:
     transform 200ms ease,
     color 200ms ease;
 }
-.footer-links > a:not(.footer-address):focus-visible {
+.footer-links > ul > li > a:not(.footer-address):focus-visible {
   transform: scale(1.05);
 }
 .footer-care > a {
@@ -297,7 +298,7 @@ footer {
   font-size: 14px;
   margin-bottom: 14px;
 }
-.footer-links > a {
+.footer-links > ul > li > a {
   font-size: 12px;
 }
 .footer-care {
@@ -339,23 +340,33 @@ footer {
   font-weight: 600;
   margin-bottom: 16px;
 }
-.site-footer .footer-links > a,
+.site-footer .footer-links > ul > li > a,
 .site-footer .footer-contact-row,
 .site-footer .footer-company a {
   font-size: 14px;
   line-height: 1.6;
   color: #515761;
 }
-.site-footer .footer-links > a {
+.site-footer .footer-links > ul > li > a {
   min-height: 36px;
   margin: 0;
   padding-block: 7px;
 }
+.footer-nav-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .site-footer .footer-company {
+  margin-top: 16px;
+}
+.site-footer .footer-company > ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin-top: 16px;
+}
+.site-footer :is(.footer-company, .footer-legal) > ul > li {
+  display: flex;
 }
 .site-footer .footer-company a {
   display: inline-flex;
@@ -372,7 +383,7 @@ footer {
   flex-wrap: wrap;
   gap: 12px 24px;
 }
-.site-footer .footer-legal {
+.site-footer .footer-legal > ul {
   display: flex;
   flex-wrap: wrap;
 }
@@ -391,7 +402,7 @@ footer {
 .site-footer .footer-contact-text {
   transition: transform 250ms ease;
 }
-.site-footer :is(.footer-company, .footer-links) > a:hover,
+.site-footer :is(.footer-company, .footer-links) > ul > li > a:hover,
 .site-footer .footer-contact-row:hover .footer-contact-text {
   transform: var(--text-hover-lift, none);
 }
@@ -435,7 +446,7 @@ footer {
 .site-footer .footer-group .footer-links {
   padding-bottom: 12px;
 }
-.site-footer .footer-links > a,
+.site-footer .footer-links > ul > li > a,
 .site-footer .footer-contact-row,
 .site-footer .footer-company a,
 .site-footer .footer-bottom a {
@@ -445,7 +456,7 @@ footer {
   min-width: 44px;
   height: 44px;
 }
-.site-footer .footer-legal {
+.site-footer .footer-legal > ul {
   justify-content: center;
   gap: 0 16px;
 }
@@ -514,7 +525,7 @@ footer {
   .site-footer .footer-group .footer-links {
     padding-bottom: 0;
   }
-  .site-footer .footer-links > a {
+  .site-footer .footer-links > ul > li > a {
     min-height: 36px;
   }
   .site-footer .footer-contact-row {
@@ -530,7 +541,7 @@ footer {
     min-width: revert;
     height: 30px;
   }
-  .site-footer .footer-legal {
+  .site-footer .footer-legal > ul {
     justify-content: revert;
     gap: 4px 20px;
   }
@@ -560,7 +571,7 @@ footer {
     font-size: 14px;
     margin-bottom: 14px;
   }
-  .footer-links > a {
+  .footer-links > ul > li > a {
     font-size: 12px;
   }
   .footer-care {
@@ -619,7 +630,7 @@ footer {
   }
 }
 @media (hover: hover) {
-  .footer-links > a:not(.footer-address):hover {
+  .footer-links > ul > li > a:not(.footer-address):hover {
     transform: scale(1.05);
   }
 }
@@ -628,7 +639,7 @@ footer {
   .footer-contact-text > * {
     transition: none;
   }
-  .footer-links > a:not(.footer-address) {
+  .footer-links > ul > li > a:not(.footer-address) {
     transition: none;
   }
   .footer-socials a {

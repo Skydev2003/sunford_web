@@ -12,7 +12,7 @@ const routes = [
   "/accessories",
   "/platforms/sus304",
   "/products/wps10ks",
-  "/service/technical-specification",
+  "/guides",
   "/service/warranty/policy",
   "/service?section=contact",
   "/software",

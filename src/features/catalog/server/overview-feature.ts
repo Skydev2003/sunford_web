@@ -9,6 +9,7 @@ import {
   platformStructureTypes,
   scaleOverviewFeatures,
   type OverviewFeature,
+  type OverviewRequest,
 } from "../data/catalog-overview-features";
 import { getProductListingFeatures } from "../data/product-listing-features";
 import {
@@ -24,6 +25,24 @@ const filterIds: Record<string, string> = {
   counting: "scale-counting",
   checkweighing: "scale-checkweighing",
 };
+
+export async function getCategoryOverviewData(categoryId: string, searchParams?: OverviewRequest) {
+  const [catalog, overviewFeature] = await Promise.all([
+    getProductCategories(),
+    searchParams && getOverviewFeatureForRequest(categoryId, searchParams),
+  ]);
+  return { catalog, overviewFeature };
+}
+
+export type CategoryOverviewData = Awaited<ReturnType<typeof getCategoryOverviewData>>;
+
+async function getOverviewFeatureForRequest(categoryId: string, searchParams: OverviewRequest) {
+  const { feature, type, group } = (await searchParams) ?? {};
+  const selection = categoryId === "platforms" ? type : feature;
+  if (typeof selection === "string" && selection) {
+    return getOverviewFeature(categoryId, selection, typeof group === "string" ? group : undefined);
+  }
+}
 
 export async function getOverviewFeature(
   categoryId: string,

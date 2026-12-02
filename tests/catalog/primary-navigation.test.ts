@@ -368,6 +368,7 @@ const approvedMenus: MenuContract[] = [
       {
         label: "เอกสาร",
         links: [
+          ["คู่มือและสเปก", "/guides", false],
           ["บทความ", "/service/articles", false],
           ["เกี่ยวกับผลิตภัณฑ์", "/service/technical-assistance", false],
           ["เงื่อนไขการรับประกัน", "/service/warranty/policy", false],
@@ -432,13 +433,13 @@ test("Navbar displays the configured features and assistance columns", () => {
   assert.equal(
     items.flatMap((item) => [...item.links, ...item.groups!.flatMap((group) => group.links)])
       .length,
-    76,
+    77,
   );
   const links = items.flatMap((item) => [
     ...item.links,
     ...item.groups!.flatMap((group) => group.links),
   ]);
-  assert.equal(links.filter((link) => !link.disabled).length, 76);
+  assert.equal(links.filter((link) => !link.disabled).length, 77);
   assert.equal(links.filter((link) => link.disabled).length, 0);
   assert.deepEqual(
     items.map((item) => columns(item).map((column) => column.links.length)),
@@ -450,7 +451,7 @@ test("Navbar displays the configured features and assistance columns", () => {
       [2, 5],
       [5, 4],
       [3, 1, 2],
-      [2, 3, 1],
+      [2, 4, 1],
     ],
   );
   assert.deepEqual(
@@ -473,7 +474,7 @@ test("readiness follows the canonical destination across contexts without disabl
   const expectedLinks = approvedMenus.flatMap((item) =>
     item.columns.flatMap((column) => column.links),
   );
-  assert.equal(expectedLinks.length, 76);
+  assert.equal(expectedLinks.length, 77);
   const readiness = new Map<string, boolean>();
   for (const [, href, disabled] of expectedLinks) {
     if (readiness.has(href)) assert.equal(readiness.get(href), disabled, href);
@@ -491,6 +492,7 @@ test("readiness follows the canonical destination across contexts without disabl
   assert.ok(!links.some((link) => link.href.startsWith("/solutions/")));
   for (const href of [
     "/platforms",
+    "/guides",
     "/service/technical-assistance",
     "/service/warranty/register",
     "/service?section=contact",
@@ -736,8 +738,8 @@ test("catalog destinations stay linked for every runtime inventory while an expl
     );
   for (const ready of [undefined, [paths[0]], [], paths]) {
     const entries = links(ready);
-    assert.equal(entries.length, 76);
-    assert.equal(entries.filter((entry) => !entry.disabled).length, 76);
+    assert.equal(entries.length, 77);
+    assert.equal(entries.filter((entry) => !entry.disabled).length, 77);
     for (const path of paths) {
       const matching = entries.filter(({ href }) => href === path);
       assert.equal(matching.length, 1, path);
